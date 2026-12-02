@@ -21,6 +21,7 @@ const hud = new Hud();
 const particles = new Particles();
 const audio = new AudioEffects();
 const pauseButton = document.querySelector("#pauseButton");
+const restartButton = document.querySelector("#restartButton");
 const GAME_STATES = Object.freeze({
   MENU: "menu",
   PLAYING: "playing",
@@ -70,6 +71,9 @@ function resizeCanvas() {
 }
 
 function resetRide() {
+  input.clear();
+  lastFrameTime = 0;
+  accumulator = 0;
   bike = createBike();
   bike.y = getGroundY(bike.x) - 13;
   particles.clear();
@@ -122,6 +126,7 @@ function setGameState(nextState, completion = null, failureReason = null) {
   pauseButton.setAttribute("aria-pressed", String(gameState === GAME_STATES.PAUSED));
   pauseButton.setAttribute("aria-label", gameState === GAME_STATES.PAUSED ? "Resume game" : "Pause game");
   pauseButton.querySelector("span:last-child").textContent = gameState === GAME_STATES.PAUSED ? "RESUME" : "PAUSE";
+  restartButton.disabled = gameState === GAME_STATES.MENU;
 }
 
 function startRide() {
@@ -156,6 +161,13 @@ function returnToMenu() {
 function togglePause() {
   if (gameState === GAME_STATES.PLAYING) setGameState(GAME_STATES.PAUSED);
   else if (gameState === GAME_STATES.PAUSED) setGameState(GAME_STATES.PLAYING);
+}
+
+function restartRide() {
+  if (gameState === GAME_STATES.MENU) return;
+  resetRide();
+  setGameState(GAME_STATES.PLAYING);
+  audio.start();
 }
 
 function drawBackground(cameraX) {
@@ -366,7 +378,7 @@ function update(delta) {
   }
 }
 
-function render(timestamp) {
+function render() {
   const cameraX = Math.max(0, Math.min(level.length - GAME_WIDTH, bike.x - PLAYER_SCREEN_X));
 
   ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
@@ -374,7 +386,7 @@ function render(timestamp) {
   ctx.save();
   ctx.translate(-cameraX, 0);
   drawTrail(cameraX);
-  drawBike(ctx, bike, timestamp);
+  drawBike(ctx, bike, gameTime);
   ctx.restore();
   ctx.save();
   ctx.translate(-cameraX, 0);
@@ -387,7 +399,7 @@ function gameLoop(timestamp) {
     ? Math.min(Math.max(timestamp - lastFrameTime, 0), MAX_FRAME_DELTA)
     : 0;
   lastFrameTime = timestamp;
-  particles.update(delta);
+  if (gameState !== GAME_STATES.PAUSED) particles.update(delta);
 
   if (gameState === GAME_STATES.PLAYING) {
     accumulator += delta;
@@ -407,7 +419,7 @@ function gameLoop(timestamp) {
     accumulator = 0;
   }
 
-  render(timestamp);
+  render();
   animationFrameId = requestAnimationFrame(gameLoop);
 }
 
@@ -415,6 +427,7 @@ document.querySelector("#playButton").addEventListener("click", startRide);
 document.querySelector("#instructionsButton").addEventListener("click", () => hud.showInstructions());
 document.querySelector("#backToMenuButton").addEventListener("click", returnToMenu);
 pauseButton.addEventListener("click", togglePause);
+restartButton.addEventListener("click", restartRide);
 document.querySelector("#statusPrimaryButton").addEventListener("click", () => {
   if (gameState === GAME_STATES.PAUSED) setGameState(GAME_STATES.PLAYING);
   else if (gameState === GAME_STATES.LEVEL_COMPLETE) continueToNextLevel();
@@ -424,6 +437,11 @@ document.querySelector("#statusMenuButton").addEventListener("click", returnToMe
 window.addEventListener("keydown", (event) => {
   if (event.code === "Escape" && hud.isInstructionsOpen()) {
     hud.showMenu();
+    return;
+  }
+  if (!event.repeat && event.code === "KeyR" && gameState !== GAME_STATES.MENU) {
+    event.preventDefault();
+    restartRide();
     return;
   }
   if (

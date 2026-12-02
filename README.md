@@ -21,7 +21,9 @@ Then open the local URL printed by the server.
 - **Space** — jump
 - **Enter** — start, resume, or continue
 - **P** or **Escape** — pause or resume
+- **R** or the **RESTART** button — restart the current level with a fresh bike, heat, score, and timer
 - Gameplay keys do not scroll the page while riding; held inputs clear when the game loses focus or pauses.
+- Pausing stops bike movement, level hazards, effects, and the active timer/countdown until play resumes.
 - The HUD awards 10 points per meter traveled and tracks active ride time in Level 1; Level 2 has a visible 30-second countdown. Both timers pause with the game.
 - Level 1 is a gentle training trail with one rock; completing it shows the score and time and unlocks Level 2, a longer, steeper ridge run with six rocks, a timed lift gate, and a cool mountain palette.
 - The Level 2 gate follows a repeatable opening cycle. It safely blocks the bike when closed and stays raised while the bike passes through.

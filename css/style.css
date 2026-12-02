@@ -878,12 +878,21 @@ kbd {
   .control-group {
     width: 100%;
     justify-content: space-between;
+    gap: 4px;
   }
 
   .control-button {
     flex: 1;
+    min-width: 0;
     justify-content: center;
-    padding: 7px 4px;
+    gap: 4px;
+    padding: 7px 3px;
+    font-size: 6px;
+  }
+
+  .control-key {
+    min-width: 18px;
+    padding: 4px 2px;
   }
 
   .control-tip {
@@ -914,8 +923,7 @@ kbd {
   }
 
   .control-button {
-    gap: 5px;
-    font-size: 7px;
+    gap: 3px;
   }
 
   .control-key {
