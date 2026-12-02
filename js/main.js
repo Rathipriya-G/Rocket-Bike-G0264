@@ -187,9 +187,20 @@ function drawBackground(cameraX) {
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
+  drawClouds(cameraX);
+
+  const sunGlow = ctx.createRadialGradient(760, 104, 8, 760, 104, 86);
+  sunGlow.addColorStop(0, palette.sun);
+  sunGlow.addColorStop(0.3, palette.sun);
+  sunGlow.addColorStop(1, "rgba(255, 246, 202, 0)");
+  ctx.fillStyle = sunGlow;
+  ctx.beginPath();
+  ctx.arc(760, 104, 86, 0, Math.PI * 2);
+  ctx.fill();
+
   ctx.fillStyle = palette.sun;
   ctx.beginPath();
-  ctx.arc(760, 104, 39, 0, Math.PI * 2);
+  ctx.arc(760, 104, 28, 0, Math.PI * 2);
   ctx.fill();
 
   drawRidge(cameraX, 0.16, 312, palette.farRidge, 52, 0.008);
@@ -202,6 +213,26 @@ function drawBackground(cameraX) {
     ctx.moveTo(x, 0);
     ctx.lineTo(x, GAME_HEIGHT);
     ctx.stroke();
+  }
+}
+
+function drawClouds(cameraX) {
+  const spacing = 260;
+  const offset = (cameraX * 0.08) % spacing;
+  ctx.fillStyle = "rgba(255, 255, 245, 0.2)";
+
+  for (let cloud = -1; cloud < 6; cloud += 1) {
+    const variation = Math.abs(cloud * 37) % 47;
+    const x = cloud * spacing - offset;
+    const y = 62 + variation;
+    const width = 68 + (Math.abs(cloud * 29) % 34);
+
+    ctx.beginPath();
+    ctx.ellipse(x, y, width * 0.52, 9, 0, 0, Math.PI * 2);
+    ctx.ellipse(x - width * 0.2, y - 5, width * 0.26, 11, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + width * 0.14, y - 7, width * 0.34, 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + width * 0.42, y, width * 0.27, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
   }
 }
 
@@ -218,6 +249,18 @@ function drawRidge(cameraX, parallax, baseY, color, amplitude, frequency) {
   ctx.closePath();
   ctx.fillStyle = color;
   ctx.fill();
+
+  ctx.beginPath();
+  for (let screenX = 0; screenX <= GAME_WIDTH; screenX += 8) {
+    const worldX = screenX + cameraX * parallax;
+    const y = baseY + Math.sin(worldX * frequency) * amplitude
+      + Math.sin(worldX * frequency * 0.43 + 2) * amplitude * 0.5;
+    if (screenX === 0) ctx.moveTo(screenX, y);
+    else ctx.lineTo(screenX, y);
+  }
+  ctx.strokeStyle = "rgba(255, 255, 245, 0.16)";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
 }
 
 function drawTrail(cameraX) {
@@ -242,12 +285,34 @@ function drawTrail(cameraX) {
   ctx.lineWidth = 5;
   ctx.stroke();
 
+  ctx.beginPath();
+  for (let worldX = firstWorldX; worldX <= cameraX + GAME_WIDTH; worldX += 6) {
+    const y = getGroundY(worldX) + 8;
+    if (worldX === firstWorldX) ctx.moveTo(worldX, y);
+    else ctx.lineTo(worldX, y);
+  }
+  ctx.strokeStyle = "rgba(239, 232, 198, 0.2)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
   ctx.fillStyle = level.palette.trailMark;
   for (let worldX = Math.floor(cameraX / 130) * 130; worldX < cameraX + GAME_WIDTH; worldX += 130) {
     const ground = getGroundY(worldX);
     ctx.beginPath();
     ctx.ellipse(worldX, ground + 23, 18, 3, 0, 0, Math.PI * 2);
     ctx.fill();
+  }
+
+  ctx.strokeStyle = level.palette.trailMark;
+  ctx.lineWidth = 2;
+  for (let worldX = Math.floor(cameraX / 112) * 112; worldX < cameraX + GAME_WIDTH; worldX += 112) {
+    const ground = getGroundY(worldX);
+    ctx.beginPath();
+    ctx.moveTo(worldX + 39, ground + 38);
+    ctx.lineTo(worldX + 53, ground + 35);
+    ctx.moveTo(worldX + 70, ground + 56);
+    ctx.lineTo(worldX + 78, ground + 54);
+    ctx.stroke();
   }
 
   level.obstacles.forEach((worldX) => {
