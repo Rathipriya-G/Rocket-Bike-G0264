@@ -19,7 +19,7 @@ export class Input {
 
     window.addEventListener("keydown", (event) => {
       if (event.code === "Enter") {
-        this.onStart?.();
+        if (!(event.target instanceof HTMLButtonElement)) this.onStart?.();
         return;
       }
       if (keyMap[event.code]) {

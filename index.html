@@ -95,13 +95,18 @@
               <button class="menu-button back-button" id="backToMenuButton" type="button">← BACK TO MENU</button>
             </section>
 
-            <section class="game-over-panel" id="gameOverPanel" aria-live="polite" hidden>
-              <p class="menu-kicker" id="gameOverKicker">RIDE OVER</p>
-              <h2 id="gameOverTitle">Take another <span>run.</span></h2>
-              <p class="game-over-copy" id="gameOverCopy">Cool the engine between boosts and keep moving.</p>
-              <button class="start-button" id="retryButton" type="button">
-                <span>PLAY AGAIN</span><span aria-hidden="true">↗</span>
-              </button>
+            <section class="game-over-panel" id="statusPanel" aria-live="polite" hidden>
+              <p class="menu-kicker" id="statusKicker"></p>
+              <h2 id="statusTitle"></h2>
+              <p class="status-copy" id="statusCopy"></p>
+              <div class="status-actions">
+                <button class="start-button" id="statusPrimaryButton" type="button">
+                  <span id="statusPrimaryLabel"></span><span aria-hidden="true">↗</span>
+                </button>
+                <button class="menu-button" id="statusMenuButton" type="button">
+                  <span id="statusMenuLabel"></span>
+                </button>
+              </div>
             </section>
           </div>
           <div class="canvas-corner canvas-corner-left" aria-hidden="true">RB-G0264 <span>·</span> HARD MODE</div>
@@ -118,6 +123,9 @@
             </button>
             <button class="control-button" id="jumpButton" type="button" aria-label="Jump">
               <span class="control-key">SPACE</span><span>JUMP</span>
+            </button>
+            <button class="control-button pause-control" id="pauseButton" type="button" aria-label="Pause game" aria-pressed="false" disabled>
+              <span class="control-key">P</span><span>PAUSE</span>
             </button>
           </div>
           <p class="control-tip">TIP <span>Cool the engine between boosts to stay in the race.</span></p>

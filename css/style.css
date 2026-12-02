@@ -517,15 +517,28 @@ kbd {
   text-align: center;
 }
 
-.game-over-copy {
+.status-copy {
   margin: 10px 0 16px;
   color: #c6d0c4;
   font-size: 11px;
   line-height: 1.5;
 }
 
-.game-over-panel .start-button {
-  min-width: 160px;
+.status-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.status-actions .start-button,
+.status-actions .menu-button {
+  flex: 1;
+  min-width: 0;
+  max-width: 220px;
+}
+
+.status-actions .menu-button {
+  min-height: 42px;
 }
 
 .start-button {
@@ -622,6 +635,11 @@ kbd {
   transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
   user-select: none;
   touch-action: none;
+}
+
+.control-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
 }
 
 .control-button.is-pressed,

@@ -8,10 +8,12 @@ export class Hud {
     this.overlay = document.querySelector("#gameOverlay");
     this.startMenuPanel = document.querySelector("#startMenuPanel");
     this.instructionsPanel = document.querySelector("#instructionsPanel");
-    this.gameOverPanel = document.querySelector("#gameOverPanel");
-    this.gameOverKicker = document.querySelector("#gameOverKicker");
-    this.gameOverTitle = document.querySelector("#gameOverTitle");
-    this.gameOverCopy = document.querySelector("#gameOverCopy");
+    this.statusPanel = document.querySelector("#statusPanel");
+    this.statusKicker = document.querySelector("#statusKicker");
+    this.statusTitle = document.querySelector("#statusTitle");
+    this.statusCopy = document.querySelector("#statusCopy");
+    this.statusPrimaryLabel = document.querySelector("#statusPrimaryLabel");
+    this.statusMenuLabel = document.querySelector("#statusMenuLabel");
   }
 
   update(bike) {
@@ -29,36 +31,35 @@ export class Hud {
   showInstructions() {
     this.startMenuPanel.hidden = true;
     this.instructionsPanel.hidden = false;
-    this.gameOverPanel.hidden = true;
+    this.statusPanel.hidden = true;
   }
 
   showMenu() {
-    this.startMenuPanel.hidden = false;
-    this.instructionsPanel.hidden = true;
-    this.gameOverPanel.hidden = true;
-    this.overlay.classList.remove("is-hidden");
+    this.showState("menu");
   }
 
   isInstructionsOpen() {
     return !this.instructionsPanel.hidden;
   }
 
-  showOverlay(mode) {
-    const content = {
-      crashed: ["RIDE OVER", "Cool down and <span>go again.</span>", "Boost heat locks out thrust at the redline. Ease off sooner and keep the engine in the green."],
-      finished: ["TRAIL COMPLETE", "That was a <span>ride.</span>", "You made it to the end of the trail. Ready for another lap?"],
-    }[mode];
+  showState(state) {
+    const panels = {
+      paused: ["PAUSED", "Take a <span>breather.</span>", "The ride is on hold. Resume when you are ready.", "RESUME RIDE", "MAIN MENU"],
+      levelComplete: ["LEVEL COMPLETE", "Trail <span>cleared.</span>", "One more step to see your final result.", "VIEW RESULTS", "MAIN MENU"],
+      win: ["YOU WIN", "Trail <span>conquered.</span>", "You made it through Rocket Bike G0264.", "RIDE AGAIN", "MAIN MENU"],
+      lose: ["RIDE OVER", "Cool down and <span>go again.</span>", "Boost heat locks out thrust at the redline. Ease off sooner and keep the engine in the green.", "TRY AGAIN", "MAIN MENU"],
+    }[state];
 
-    this.startMenuPanel.hidden = true;
+    this.startMenuPanel.hidden = state !== "menu";
     this.instructionsPanel.hidden = true;
-    this.gameOverPanel.hidden = false;
-    this.gameOverKicker.textContent = content[0];
-    this.gameOverTitle.innerHTML = content[1];
-    this.gameOverCopy.textContent = content[2];
-    this.overlay.classList.remove("is-hidden");
-  }
+    this.statusPanel.hidden = !panels;
+    this.overlay.classList.toggle("is-hidden", state === "playing");
+    if (!panels) return;
 
-  hideOverlay() {
-    this.overlay.classList.add("is-hidden");
+    this.statusKicker.textContent = panels[0];
+    this.statusTitle.innerHTML = panels[1];
+    this.statusCopy.textContent = panels[2];
+    this.statusPrimaryLabel.textContent = panels[3];
+    this.statusMenuLabel.textContent = panels[4];
   }
 }

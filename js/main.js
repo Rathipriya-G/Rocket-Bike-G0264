@@ -14,10 +14,32 @@ const input = new Input();
 const hud = new Hud();
 const particles = new Particles();
 const audio = new AudioEffects();
+const pauseButton = document.querySelector("#pauseButton");
+const GAME_STATES = Object.freeze({
+  MENU: "menu",
+  PLAYING: "playing",
+  PAUSED: "paused",
+  LEVEL_COMPLETE: "levelComplete",
+  WIN: "win",
+  LOSE: "lose",
+});
+const ALLOWED_TRANSITIONS = {
+  [GAME_STATES.MENU]: [GAME_STATES.PLAYING],
+  [GAME_STATES.PLAYING]: [GAME_STATES.PAUSED, GAME_STATES.LEVEL_COMPLETE, GAME_STATES.LOSE],
+  [GAME_STATES.PAUSED]: [GAME_STATES.PLAYING, GAME_STATES.MENU],
+  [GAME_STATES.LEVEL_COMPLETE]: [GAME_STATES.WIN, GAME_STATES.MENU],
+  [GAME_STATES.WIN]: [GAME_STATES.PLAYING, GAME_STATES.MENU],
+  [GAME_STATES.LOSE]: [GAME_STATES.PLAYING, GAME_STATES.MENU],
+};
+const FIXED_STEP = 1000 / 60;
+const MAX_FRAME_DELTA = 100;
+const MAX_UPDATES_PER_FRAME = 5;
 let bike = createBike();
-let running = false;
-let lastFrame = 0;
-let elapsed = 0;
+let gameState = GAME_STATES.MENU;
+let lastFrameTime = 0;
+let accumulator = 0;
+let animationFrameId = 0;
+let gameTime = 0;
 let exhaustTimer = 0;
 
 function resizeCanvas() {
@@ -38,15 +60,45 @@ function resetRide() {
   bike = createBike();
   bike.y = getGroundY(bike.x) - 13;
   particles.clear();
+  gameTime = 0;
+  exhaustTimer = 0;
   hud.update(bike);
 }
 
+function setGameState(nextState) {
+  if (nextState === gameState) return;
+  if (!ALLOWED_TRANSITIONS[gameState].includes(nextState)) {
+    throw new Error(`Invalid game state transition: ${gameState} -> ${nextState}`);
+  }
+
+  gameState = nextState;
+  accumulator = 0;
+  hud.showState(gameState);
+  pauseButton.disabled = gameState !== GAME_STATES.PLAYING && gameState !== GAME_STATES.PAUSED;
+  pauseButton.setAttribute("aria-pressed", String(gameState === GAME_STATES.PAUSED));
+  pauseButton.setAttribute("aria-label", gameState === GAME_STATES.PAUSED ? "Resume game" : "Pause game");
+  pauseButton.querySelector("span:last-child").textContent = gameState === GAME_STATES.PAUSED ? "RESUME" : "PAUSE";
+}
+
 function startRide() {
-  if (running) return;
+  if (![GAME_STATES.MENU, GAME_STATES.LOSE, GAME_STATES.WIN].includes(gameState)) return;
   resetRide();
-  running = true;
-  hud.hideOverlay();
+  setGameState(GAME_STATES.PLAYING);
   audio.start();
+}
+
+function returnToMenu() {
+  if (gameState === GAME_STATES.MENU) {
+    hud.showMenu();
+    return;
+  }
+  setGameState(GAME_STATES.MENU);
+  resetRide();
+}
+
+function togglePause() {
+  if (gameState === GAME_STATES.PLAYING) setGameState(GAME_STATES.PAUSED);
+  else if (gameState === GAME_STATES.PAUSED) setGameState(GAME_STATES.PLAYING);
 }
 
 function drawBackground(cameraX) {
@@ -143,10 +195,30 @@ function drawTrail(cameraX) {
   });
 }
 
+function update(delta) {
+  if (gameState !== GAME_STATES.PLAYING) return;
+
+  gameTime += delta;
+  const frameInput = input.read();
+  if (frameInput.jump) audio.jump();
+  const result = updateBike(bike, frameInput, delta);
+  hud.update(bike);
+
+  if (result.crashed) {
+    particles.emit(bike.x, bike.y - 14, "#f1a05b", 24);
+    audio.crash();
+    setGameState(GAME_STATES.LOSE);
+  } else if (result.finished) {
+    setGameState(GAME_STATES.LEVEL_COMPLETE);
+  }
+
+  if (gameState === GAME_STATES.PLAYING && bike.velocityX > 2 && gameTime - exhaustTimer > 90) {
+    exhaustTimer = gameTime;
+    particles.emit(bike.x - 40, bike.y - 8, "#f4c267", 2);
+  }
+}
+
 function render(timestamp) {
-  const delta = lastFrame ? Math.min(timestamp - lastFrame, 34) : 16.67;
-  lastFrame = timestamp;
-  elapsed += delta;
   const cameraX = Math.max(0, Math.min(level.length - GAME_WIDTH, bike.x - 235));
 
   ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
@@ -154,43 +226,66 @@ function render(timestamp) {
   ctx.save();
   ctx.translate(-cameraX, 0);
   drawTrail(cameraX);
-  drawBike(ctx, bike, elapsed);
+  drawBike(ctx, bike, timestamp);
   ctx.restore();
-  particles.update(delta);
   ctx.save();
   ctx.translate(-cameraX, 0);
   particles.draw(ctx);
   ctx.restore();
+}
 
-  if (running) {
-    const frameInput = input.read();
-    if (frameInput.jump) audio.jump();
-    const state = updateBike(bike, frameInput, delta);
-    hud.update(bike);
-    if (state.crashed) {
-      running = false;
-      particles.emit(bike.x, bike.y - 14, "#f1a05b", 24);
-      audio.crash();
-      hud.showOverlay("crashed");
-    } else if (state.finished) {
-      running = false;
-      hud.showOverlay("finished");
+function gameLoop(timestamp) {
+  const delta = lastFrameTime
+    ? Math.min(Math.max(timestamp - lastFrameTime, 0), MAX_FRAME_DELTA)
+    : 0;
+  lastFrameTime = timestamp;
+  particles.update(delta);
+
+  if (gameState === GAME_STATES.PLAYING) {
+    accumulator += delta;
+    let updateCount = 0;
+    while (
+      accumulator >= FIXED_STEP
+      && updateCount < MAX_UPDATES_PER_FRAME
+      && gameState === GAME_STATES.PLAYING
+    ) {
+      update(FIXED_STEP);
+      updateCount += 1;
+      if (gameState === GAME_STATES.PLAYING) accumulator -= FIXED_STEP;
+      else accumulator = 0;
     }
+    if (updateCount === MAX_UPDATES_PER_FRAME && accumulator >= FIXED_STEP) accumulator = 0;
+  } else {
+    accumulator = 0;
   }
 
-  if (running && bike.velocityX > 2 && elapsed - exhaustTimer > 90) {
-    exhaustTimer = elapsed;
-    particles.emit(bike.x - 40, bike.y - 8, "#f4c267", 2);
-  }
-  requestAnimationFrame(render);
+  render(timestamp);
+  animationFrameId = requestAnimationFrame(gameLoop);
 }
 
 document.querySelector("#playButton").addEventListener("click", startRide);
-document.querySelector("#retryButton").addEventListener("click", startRide);
 document.querySelector("#instructionsButton").addEventListener("click", () => hud.showInstructions());
-document.querySelector("#backToMenuButton").addEventListener("click", () => hud.showMenu());
+document.querySelector("#backToMenuButton").addEventListener("click", returnToMenu);
+pauseButton.addEventListener("click", togglePause);
+document.querySelector("#statusPrimaryButton").addEventListener("click", () => {
+  if (gameState === GAME_STATES.PAUSED) setGameState(GAME_STATES.PLAYING);
+  else if (gameState === GAME_STATES.LEVEL_COMPLETE) setGameState(GAME_STATES.WIN);
+  else if (gameState === GAME_STATES.WIN || gameState === GAME_STATES.LOSE) startRide();
+});
+document.querySelector("#statusMenuButton").addEventListener("click", returnToMenu);
 window.addEventListener("keydown", (event) => {
-  if (event.code === "Escape" && hud.isInstructionsOpen()) hud.showMenu();
+  if (event.code === "Escape" && hud.isInstructionsOpen()) {
+    hud.showMenu();
+    return;
+  }
+  if (
+    !event.repeat
+    && (event.code === "Escape" || event.code === "KeyP")
+    && (gameState === GAME_STATES.PLAYING || gameState === GAME_STATES.PAUSED)
+  ) {
+    event.preventDefault();
+    togglePause();
+  }
 });
 
 const soundButtons = [
@@ -212,10 +307,23 @@ soundButtons.forEach((button) => {
   });
 });
 input.onStart = () => {
-  if (!hud.isInstructionsOpen()) startRide();
+  if (hud.isInstructionsOpen()) return;
+  if (gameState === GAME_STATES.MENU || gameState === GAME_STATES.LOSE || gameState === GAME_STATES.WIN) {
+    startRide();
+  } else if (gameState === GAME_STATES.PAUSED) {
+    setGameState(GAME_STATES.PLAYING);
+  } else if (gameState === GAME_STATES.LEVEL_COMPLETE) {
+    setGameState(GAME_STATES.WIN);
+  }
 };
 
 window.addEventListener("resize", resizeCanvas);
+document.addEventListener("visibilitychange", () => {
+  lastFrameTime = 0;
+  accumulator = 0;
+  if (document.hidden && gameState === GAME_STATES.PLAYING) setGameState(GAME_STATES.PAUSED);
+});
 resizeCanvas();
 resetRide();
-requestAnimationFrame(render);
+hud.showState(gameState);
+if (!animationFrameId) animationFrameId = requestAnimationFrame(gameLoop);

@@ -17,16 +17,19 @@ Then open the local URL printed by the server.
 - **W** or **Up Arrow** — boost
 - **S** or **Down Arrow** — brake
 - **Space** — jump
-- **Enter** — start or restart
+- **Enter** — start, resume, or continue
+- **P** or **Escape** — pause or resume
 - Ease off boost to cool the engine before it overheats and cuts thrust.
 
 The on-screen controls also work with mouse, touch, and other pointer input. Sound effects are synthesized in the browser and can be toggled from the menu or header.
+
+The ride moves through menu, playing, paused, level-complete, win, and lose states. Reaching the end of the trail opens the level-complete screen; choose **View Results** to reach the win screen.
 
 ## Project structure
 
 ```text
 css/style.css       Page layout and responsive styling
-js/main.js          Game loop and rendering
+js/main.js          Fixed-step game loop, state transitions, and rendering
 js/bike.js          Bike state and drawing
 js/physics.js       Movement, terrain contact, and collisions
 js/levels.js        Trail terrain and obstacle layout
