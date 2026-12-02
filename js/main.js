@@ -72,6 +72,7 @@ function setGameState(nextState) {
   }
 
   gameState = nextState;
+  input.setEnabled(gameState === GAME_STATES.PLAYING);
   accumulator = 0;
   hud.showState(gameState);
   pauseButton.disabled = gameState !== GAME_STATES.PLAYING && gameState !== GAME_STATES.PAUSED;
@@ -321,7 +322,10 @@ window.addEventListener("resize", resizeCanvas);
 document.addEventListener("visibilitychange", () => {
   lastFrameTime = 0;
   accumulator = 0;
-  if (document.hidden && gameState === GAME_STATES.PLAYING) setGameState(GAME_STATES.PAUSED);
+  if (document.hidden) {
+    input.clear();
+    if (gameState === GAME_STATES.PLAYING) setGameState(GAME_STATES.PAUSED);
+  }
 });
 resizeCanvas();
 resetRide();

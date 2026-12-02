@@ -67,7 +67,10 @@ function updateBikeStep(bike, input, step) {
 
   const nextGround = groundY(bike.x + 10);
   const slope = Math.atan2(nextGround - groundY(bike.x - 10), 20);
-  bike.angle += ((bike.grounded ? slope : bike.velocityY * 0.012) - bike.angle) * 0.12;
+  const steering = (input.steerRight ? 1 : 0) - (input.steerLeft ? 1 : 0);
+  const targetAngle = bike.grounded ? slope : bike.velocityY * 0.012 + steering * 0.45;
+  const angleResponse = 1 - Math.pow(1 - 0.12, step);
+  bike.angle += (targetAngle - bike.angle) * angleResponse;
 
   const obstacle = obstacleAt(bike.x + 20, 13);
   if (obstacle && bike.y > groundY(obstacle) - 48) {

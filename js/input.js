@@ -3,6 +3,10 @@ const keyMap = {
   KeyW: "throttle",
   ArrowDown: "brake",
   KeyS: "brake",
+  ArrowLeft: "steerLeft",
+  KeyA: "steerLeft",
+  ArrowRight: "steerRight",
+  KeyD: "steerRight",
   Space: "jump",
 };
 
@@ -11,6 +15,7 @@ export class Input {
     this.keys = new Set();
     this.pointerActions = new Set();
     this.jumpQueued = false;
+    this.enabled = false;
     this.controls = {
       throttle: document.querySelector("#throttleButton"),
       brake: document.querySelector("#brakeButton"),
@@ -22,7 +27,7 @@ export class Input {
         if (!(event.target instanceof HTMLButtonElement)) this.onStart?.();
         return;
       }
-      if (keyMap[event.code]) {
+      if (keyMap[event.code] && this.enabled) {
         event.preventDefault();
         if (event.code === "Space" && !this.keys.has(event.code)) this.jumpQueued = true;
         this.keys.add(event.code);
@@ -36,13 +41,12 @@ export class Input {
     });
 
     window.addEventListener("blur", () => {
-      this.keys.clear();
-      this.pointerActions.clear();
-      this.updateButtons();
+      this.clear();
     });
 
     Object.entries(this.controls).forEach(([action, button]) => {
       button.addEventListener("pointerdown", (event) => {
+        if (!this.enabled) return;
         event.preventDefault();
         button.setPointerCapture(event.pointerId);
         this.pointerActions.add(action);
@@ -65,11 +69,25 @@ export class Input {
     const input = {
       throttle: pressed("throttle"),
       brake: pressed("brake"),
+      steerLeft: pressed("steerLeft"),
+      steerRight: pressed("steerRight"),
       jump: this.jumpQueued,
     };
     this.jumpQueued = false;
     this.updateButtons();
     return input;
+  }
+
+  clear() {
+    this.keys.clear();
+    this.pointerActions.clear();
+    this.jumpQueued = false;
+    this.updateButtons();
+  }
+
+  setEnabled(enabled) {
+    this.enabled = enabled;
+    if (!enabled) this.clear();
   }
 
   updateButtons() {

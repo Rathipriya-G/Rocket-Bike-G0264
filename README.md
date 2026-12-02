@@ -16,9 +16,12 @@ Then open the local URL printed by the server.
 
 - **W** or **Up Arrow** — boost
 - **S** or **Down Arrow** — brake
+- **A** or **Left Arrow** — lean back in the air
+- **D** or **Right Arrow** — lean forward in the air
 - **Space** — jump
 - **Enter** — start, resume, or continue
 - **P** or **Escape** — pause or resume
+- Gameplay keys do not scroll the page while riding; held inputs clear when the game loses focus or pauses.
 - Throttle accelerates up to the speed limit; release it to coast with rolling friction, or brake to slow faster. The bike stays within the trail bounds and does not reverse.
 - Ease off boost to cool the engine before it overheats and cuts thrust.
 
