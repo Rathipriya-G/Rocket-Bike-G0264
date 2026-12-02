@@ -1,6 +1,8 @@
 export const PLAYER_SCREEN_X = 235;
+export const PLAYER_START_X = 90;
 
 export const level = {
+  name: "TRAIL RUN",
   startX: 50,
   length: 7200,
   groundBase: 405,

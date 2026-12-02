@@ -31,12 +31,20 @@
           <p class="game-subtitle">Rocket-boost the trail. Keep the engine cool.</p>
         </div>
 
-        <div class="hud" aria-label="Ride statistics">
+        <div class="hud" role="group" aria-label="Ride statistics">
           <div class="hud-stat">
-            <span class="hud-label">DISTANCE</span>
-            <span class="hud-value"><span id="distance">000</span><small>m</small></span>
+            <span class="hud-label">SCORE</span>
+            <span class="hud-value" id="score">0</span>
           </div>
-          <div class="hud-stat hud-stat-center">
+          <div class="hud-stat">
+            <span class="hud-label">TIME</span>
+            <span class="hud-value" id="elapsedTime">00:00</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">LEVEL</span>
+            <span class="hud-value hud-value-level" id="currentLevel">TRAIL RUN</span>
+          </div>
+          <div class="hud-stat hud-stat-speed">
             <span class="hud-label">SPEED</span>
             <span class="hud-value"><span id="speed">0</span><small>km/h</small></span>
           </div>

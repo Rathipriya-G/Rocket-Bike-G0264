@@ -62,7 +62,7 @@ function resetRide() {
   particles.clear();
   gameTime = 0;
   exhaustTimer = 0;
-  hud.update(bike);
+  hud.update(bike, gameTime);
 }
 
 function setGameState(nextState) {
@@ -211,7 +211,7 @@ function update(delta) {
     particles.emit(result.hazardX, bike.y - 14, "#f1a05b", 24);
     audio.crash();
   }
-  hud.update(bike);
+  hud.update(bike, gameTime);
 
   if (result.crashed) {
     setGameState(GAME_STATES.LOSE);

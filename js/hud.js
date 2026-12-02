@@ -4,10 +4,20 @@ import {
   HEAT_WARNING_THRESHOLD,
   MAX_HEAT,
 } from "./physics.js";
+import { level, PLAYER_START_X } from "./levels.js";
+
+const SCORE_POINTS_PER_METER = 10;
+const scoreFormatter = new Intl.NumberFormat();
+
+function setTextContent(element, value) {
+  if (element.textContent !== value) element.textContent = value;
+}
 
 export class Hud {
   constructor() {
-    this.distance = document.querySelector("#distance");
+    this.score = document.querySelector("#score");
+    this.elapsedTime = document.querySelector("#elapsedTime");
+    this.currentLevel = document.querySelector("#currentLevel");
     this.speed = document.querySelector("#speed");
     this.heatFill = document.querySelector("#heatFill");
     this.heatMeter = document.querySelector("#heatMeter");
@@ -23,11 +33,26 @@ export class Hud {
     this.statusCopy = document.querySelector("#statusCopy");
     this.statusPrimaryLabel = document.querySelector("#statusPrimaryLabel");
     this.statusMenuLabel = document.querySelector("#statusMenuLabel");
+    this.lastScore = -1;
+    this.lastElapsedSeconds = -1;
+    setTextContent(this.currentLevel, level.name);
   }
 
-  update(bike) {
-    this.distance.textContent = String(Math.floor((bike.x - 90) / 10)).padStart(3, "0");
-    this.speed.textContent = String(Math.round(bike.velocityX * 12));
+  update(bike, elapsedMs = 0) {
+    const distanceMeters = Math.floor(Math.max(0, bike.x - PLAYER_START_X) / 10);
+    const score = distanceMeters * SCORE_POINTS_PER_METER;
+    if (score !== this.lastScore) {
+      setTextContent(this.score, scoreFormatter.format(score));
+      this.lastScore = score;
+    }
+    const elapsedSeconds = Math.floor(Math.max(0, elapsedMs) / 1000);
+    if (elapsedSeconds !== this.lastElapsedSeconds) {
+      const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
+      const seconds = String(elapsedSeconds % 60).padStart(2, "0");
+      setTextContent(this.elapsedTime, `${minutes}:${seconds}`);
+      this.lastElapsedSeconds = elapsedSeconds;
+    }
+    setTextContent(this.speed, String(Math.round(bike.velocityX * 12)));
     const heat = Math.max(0, Math.min(MAX_HEAT, bike.heat));
     const heatPercent = Math.round(heat);
     this.heatFill.style.width = `${heatPercent}%`;
@@ -40,7 +65,7 @@ export class Hud {
         ? "warning"
         : "safe";
     const activity = boosting ? "boosting" : recharging ? "recharging" : "";
-    this.heatState.textContent = bike.overheated
+    const heatLabel = bike.overheated
       ? "OVERHEATED"
       : heatLevel === "critical"
         ? "CRITICAL"
@@ -51,6 +76,7 @@ export class Hud {
             : activity === "recharging"
               ? "RECHARGE"
               : "SAFE";
+    setTextContent(this.heatState, heatLabel);
     this.heatMeter.setAttribute(
       "aria-valuetext",
       bike.overheated

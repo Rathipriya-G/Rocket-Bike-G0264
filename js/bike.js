@@ -1,6 +1,8 @@
+import { PLAYER_START_X } from "./levels.js";
+
 export function createBike() {
   return {
-    x: 90,
+    x: PLAYER_START_X,
     y: 0,
     velocityX: 0,
     velocityY: 0,
