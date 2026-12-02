@@ -16,11 +16,13 @@ export function updateBike(bike, input, delta) {
     bike.jumpBuffer = 0;
   }
 
-  if (input.throttle && bike.fuel > 0) {
+  if (input.throttle && !bike.overheated) {
     bike.velocityX += 0.12 * step;
-    bike.fuel = Math.max(0, bike.fuel - 0.08 * step);
-  } else {
-    bike.fuel = Math.min(100, bike.fuel + 0.025 * step);
+    bike.heat = Math.min(100, bike.heat + 0.7 * step);
+    if (bike.heat === 100) bike.overheated = true;
+  } else if (!input.throttle) {
+    bike.heat = Math.max(0, bike.heat - 0.65 * step);
+    if (bike.overheated && bike.heat <= 32) bike.overheated = false;
   }
 
   if (input.brake) bike.velocityX -= 0.16 * step;

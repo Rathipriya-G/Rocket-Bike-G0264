@@ -18,8 +18,9 @@ Then open the local URL printed by the server.
 - **S** or **Down Arrow** — brake
 - **Space** — jump
 - **Enter** — start or restart
+- Ease off boost to cool the engine before it overheats and cuts thrust.
 
-The on-screen controls also work with mouse, touch, and other pointer input. Sound effects are synthesized in the browser and can be toggled from the header.
+The on-screen controls also work with mouse, touch, and other pointer input. Sound effects are synthesized in the browser and can be toggled from the menu or header.
 
 ## Project structure
 

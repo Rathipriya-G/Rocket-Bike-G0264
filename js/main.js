@@ -185,15 +185,35 @@ function render(timestamp) {
   requestAnimationFrame(render);
 }
 
-document.querySelector("#startButton").addEventListener("click", startRide);
-document.querySelector("#soundToggle").addEventListener("click", (event) => {
-  const button = event.currentTarget;
-  const enabled = button.getAttribute("aria-pressed") !== "true";
-  button.setAttribute("aria-pressed", String(enabled));
-  document.querySelector("#soundState").textContent = enabled ? "ON" : "OFF";
-  audio.setEnabled(enabled);
+document.querySelector("#playButton").addEventListener("click", startRide);
+document.querySelector("#retryButton").addEventListener("click", startRide);
+document.querySelector("#instructionsButton").addEventListener("click", () => hud.showInstructions());
+document.querySelector("#backToMenuButton").addEventListener("click", () => hud.showMenu());
+window.addEventListener("keydown", (event) => {
+  if (event.code === "Escape" && hud.isInstructionsOpen()) hud.showMenu();
 });
-input.onStart = startRide;
+
+const soundButtons = [
+  document.querySelector("#soundToggle"),
+  document.querySelector("#menuSoundToggle"),
+];
+
+function setSoundEnabled(enabled) {
+  soundButtons.forEach((button) => {
+    button.setAttribute("aria-pressed", String(enabled));
+    button.querySelector("[data-sound-state]").textContent = enabled ? "ON" : "OFF";
+  });
+  audio.setEnabled(enabled);
+}
+
+soundButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    setSoundEnabled(button.getAttribute("aria-pressed") !== "true");
+  });
+});
+input.onStart = () => {
+  if (!hud.isInstructionsOpen()) startRide();
+};
 
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();

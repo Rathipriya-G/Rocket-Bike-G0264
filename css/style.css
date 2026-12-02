@@ -84,9 +84,7 @@ button {
 .canvas-corner,
 .control-button,
 .control-tip,
-.footer,
-.overlay-kicker,
-.overlay-hint {
+.footer {
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.1em;
@@ -159,7 +157,7 @@ button {
 
 h1 {
   margin: 0;
-  font-size: clamp(32px, 4vw, 46px);
+  font-size: clamp(28px, 4vw, 46px);
   font-weight: 500;
   letter-spacing: -0.07em;
   line-height: 1;
@@ -224,7 +222,29 @@ h1 span,
   letter-spacing: 0;
 }
 
-.fuel-track {
+.heat-readout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.heat-state {
+  min-width: 62px;
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 8px;
+  text-align: right;
+}
+
+.heat-state.is-hot {
+  color: #f4c267;
+}
+
+.heat-state.is-overheated {
+  color: #ff756b;
+}
+
+.heat-track {
   width: 104px;
   height: 5px;
   overflow: hidden;
@@ -232,13 +252,21 @@ h1 span,
   background: #38443b;
 }
 
-.fuel-fill {
+.heat-fill {
   width: 100%;
   height: 100%;
   display: block;
   border-radius: inherit;
   background: var(--green);
   transition: width 120ms linear;
+}
+
+.heat-fill.is-hot {
+  background: #f4c267;
+}
+
+.heat-fill.is-overheated {
+  background: #ff756b;
 }
 
 .canvas-wrap {
@@ -295,9 +323,9 @@ kbd {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 26px;
+  padding: 16px;
   background: linear-gradient(90deg, rgba(16, 25, 21, 0.48), rgba(16, 25, 21, 0.3));
-  text-align: center;
+  text-align: left;
   transition: opacity 180ms ease, visibility 180ms ease;
 }
 
@@ -307,25 +335,197 @@ kbd {
   pointer-events: none;
 }
 
-.overlay-kicker {
-  margin: 0 0 12px;
+.menu-panel,
+.game-over-panel {
+  width: min(590px, 100%);
+  padding: clamp(12px, 2.5vw, 24px);
+  border: 1px solid rgba(238, 246, 220, 0.3);
+  background: rgba(17, 27, 21, 0.84);
+  box-shadow: 0 16px 40px rgba(8, 15, 11, 0.25);
+  backdrop-filter: blur(7px);
+}
+
+.menu-panel[hidden],
+.game-over-panel[hidden] {
+  display: none;
+}
+
+.menu-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.menu-kicker,
+.instruction-label {
+  margin: 0 0 6px;
   color: var(--green);
-  font-size: 9px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
 }
 
 .game-overlay h2 {
   margin: 0;
-  font-size: clamp(28px, 4.4vw, 48px);
+  font-size: clamp(20px, 3.5vw, 36px);
   font-weight: 500;
   letter-spacing: -0.07em;
+  line-height: 1.05;
 }
 
-.overlay-copy {
-  max-width: 355px;
-  margin: 11px 0 21px;
-  color: rgba(247, 247, 237, 0.78);
+.difficulty-badge {
+  min-width: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+  margin: 0;
+  color: #a4b09f;
+  font-family: var(--mono);
+  font-size: 7px;
+  letter-spacing: 0.1em;
+}
+
+.difficulty-badge strong {
+  color: #ff9a79;
   font-size: 12px;
-  line-height: 1.65;
+  letter-spacing: 0.16em;
+}
+
+.menu-objective {
+  margin: 14px 0;
+  color: rgba(247, 247, 237, 0.83);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.menu-objective > span {
+  margin-right: 7px;
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+
+.menu-actions {
+  display: grid;
+  grid-template-columns: 1.05fr 1.15fr 1fr;
+  gap: 8px;
+}
+
+.menu-actions .start-button {
+  width: 100%;
+  min-width: 0;
+}
+
+.menu-button {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid rgba(215, 228, 213, 0.22);
+  background: rgba(34, 47, 38, 0.8);
+  color: #e1e6d9;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.07em;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.menu-button:hover,
+.menu-button[aria-pressed="true"] {
+  border-color: var(--green);
+  background: rgba(197, 243, 107, 0.12);
+  color: var(--green);
+}
+
+.menu-button:focus-visible,
+.start-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.instructions-panel {
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.instructions-panel h2 {
+  margin-bottom: 12px;
+}
+
+.instruction-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.instruction-block {
+  padding: 10px;
+  border: 1px solid rgba(215, 228, 213, 0.12);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.instruction-label {
+  display: block;
+  margin-bottom: 9px;
+}
+
+.instruction-block p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 7px 0 0;
+  color: #dce2d7;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.instruction-block p > span:last-child {
+  color: #aab4aa;
+}
+
+.instruction-block kbd,
+.touch-label {
+  min-width: 39px;
+  display: inline-block;
+  padding: 3px 4px;
+  border: 1px solid rgba(215, 228, 213, 0.2);
+  border-radius: 2px;
+  color: #e5ebdf;
+  font-family: var(--mono);
+  font-size: 7px;
+  text-align: center;
+}
+
+.instruction-objective p {
+  align-items: flex-start;
+  color: #c1cbbf;
+  font-size: 10px;
+}
+
+.back-button {
+  min-height: 34px;
+}
+
+.game-over-panel {
+  text-align: center;
+}
+
+.game-over-copy {
+  margin: 10px 0 16px;
+  color: #c6d0c4;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.game-over-panel .start-button {
+  min-width: 160px;
 }
 
 .start-button {
@@ -358,10 +558,38 @@ kbd {
   outline-offset: 4px;
 }
 
-.overlay-hint {
-  margin: 13px 0 0;
-  color: rgba(243, 243, 228, 0.6);
-  font-size: 8px;
+@media (max-width: 430px) {
+  .game-overlay {
+    padding: 7px;
+  }
+
+  .menu-panel {
+    padding: 10px;
+  }
+
+  .menu-objective {
+    margin: 9px 0;
+    font-size: 9px;
+  }
+
+  .menu-actions {
+    gap: 5px;
+  }
+
+  .menu-button,
+  .menu-actions .start-button {
+    min-height: 34px;
+    padding: 6px 4px;
+    font-size: 7px;
+  }
+
+  .instruction-grid {
+    gap: 7px;
+  }
+
+  .instruction-block {
+    padding: 7px;
+  }
 }
 
 .controls {
@@ -484,12 +712,20 @@ kbd {
     gap: 6px;
   }
 
+  .heat-readout {
+    gap: 4px;
+  }
+
+  .heat-state {
+    min-width: 0;
+  }
+
   .hud-value {
     font-size: 18px;
   }
 
-  .fuel-track {
-    width: min(24vw, 84px);
+  .heat-track {
+    width: min(16vw, 62px);
   }
 
   .canvas-corner {
