@@ -1,4 +1,4 @@
-import { groundY, level, PLAYER_SCREEN_X } from "./levels.js";
+import { groundY, level } from "./levels.js";
 
 const REFERENCE_FRAME_MS = 1000 / 60;
 const BRAKE_DECELERATION = 0.16;
@@ -86,7 +86,7 @@ function updateBikeStep(bike, input, step) {
   bike.velocityX *= Math.pow(ROLLING_FRICTION, step);
   bike.velocityX = Math.max(0, Math.min(MAX_FORWARD_SPEED, bike.velocityX));
 
-  const finishX = Math.max(level.startX, level.length - PLAYER_SCREEN_X);
+  const finishX = Math.max(level.startX, level.finishX);
   bike.x = Math.max(level.startX, Math.min(finishX, bike.x + bike.velocityX * step));
   if (bike.x >= finishX) bike.velocityX = 0;
 
@@ -118,7 +118,7 @@ function updateBikeStep(bike, input, step) {
     return { crashed: true, crashEvent: true, hazardX: collision, boostActivated };
   }
 
-  if (bike.x >= finishX) return { finished: true, boostActivated };
+  if (previousX < finishX && bike.x >= finishX) return { finished: true, boostActivated };
   return { landed: !wasGrounded && bike.grounded, boostActivated };
 }
 

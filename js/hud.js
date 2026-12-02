@@ -18,6 +18,11 @@ export class Hud {
     this.score = document.querySelector("#score");
     this.elapsedTime = document.querySelector("#elapsedTime");
     this.currentLevel = document.querySelector("#currentLevel");
+    this.topbarNote = document.querySelector("#topbarNote");
+    this.levelEyebrowText = document.querySelector("#levelEyebrowText");
+    this.gameSubtitle = document.querySelector("#gameSubtitle");
+    this.canvasLevelLabel = document.querySelector("#canvasLevelLabel");
+    this.trainingTipLabel = document.querySelector("#trainingTipLabel");
     this.speed = document.querySelector("#speed");
     this.heatFill = document.querySelector("#heatFill");
     this.heatMeter = document.querySelector("#heatMeter");
@@ -37,7 +42,41 @@ export class Hud {
     this.statusMenuLabel = document.querySelector("#statusMenuLabel");
     this.lastScore = -1;
     this.lastElapsedSeconds = -1;
-    setTextContent(this.currentLevel, `${level.number} · ${level.name}`);
+    this.setLevel(level);
+  }
+
+  setLevel(nextLevel) {
+    document.title = `Rocket Bike G0264 — Level ${nextLevel.number} ${nextLevel.name}`;
+    setTextContent(this.currentLevel, `${nextLevel.number} · ${nextLevel.name}`);
+    setTextContent(this.topbarNote, `LEVEL ${nextLevel.number} / ${nextLevel.name}`);
+    setTextContent(this.levelEyebrowText, `LEVEL ${nextLevel.number} / FIELD TEST`);
+    setTextContent(
+      this.gameSubtitle,
+      nextLevel.number === 1
+        ? "Learn the bursts. Clear the rock. Reach the finish."
+        : "Boost smart. Clear the rocks. Reach the finish.",
+    );
+    setTextContent(this.canvasLevelLabel, `LEVEL ${nextLevel.number}`);
+    setTextContent(this.trainingTipLabel, `LEVEL ${nextLevel.number} / FIELD TIP`);
+  }
+
+  getScore(bike) {
+    const distanceMeters = Math.floor(Math.max(0, bike.x - PLAYER_START_X) / 10);
+    return distanceMeters * SCORE_POINTS_PER_METER;
+  }
+
+  formatElapsedTime(elapsedMs) {
+    const elapsedSeconds = Math.floor(Math.max(0, elapsedMs) / 1000);
+    const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
+    const seconds = String(elapsedSeconds % 60).padStart(2, "0");
+    return `${minutes}:${seconds}`;
+  }
+
+  resetRide(bike) {
+    this.lastScore = -1;
+    this.lastElapsedSeconds = -1;
+    this.setLevel(level);
+    this.update(bike);
   }
 
   setTrainingTip(message) {
@@ -45,17 +84,14 @@ export class Hud {
   }
 
   update(bike, elapsedMs = 0) {
-    const distanceMeters = Math.floor(Math.max(0, bike.x - PLAYER_START_X) / 10);
-    const score = distanceMeters * SCORE_POINTS_PER_METER;
+    const score = this.getScore(bike);
     if (score !== this.lastScore) {
       setTextContent(this.score, scoreFormatter.format(score));
       this.lastScore = score;
     }
     const elapsedSeconds = Math.floor(Math.max(0, elapsedMs) / 1000);
     if (elapsedSeconds !== this.lastElapsedSeconds) {
-      const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
-      const seconds = String(elapsedSeconds % 60).padStart(2, "0");
-      setTextContent(this.elapsedTime, `${minutes}:${seconds}`);
+      setTextContent(this.elapsedTime, this.formatElapsedTime(elapsedMs));
       this.lastElapsedSeconds = elapsedSeconds;
     }
     setTextContent(this.speed, String(Math.round(bike.velocityX * 12)));
@@ -119,11 +155,11 @@ export class Hud {
     return !this.instructionsPanel.hidden;
   }
 
-  showState(state) {
+  showState(state, completion = null) {
     const panels = {
       paused: ["PAUSED", "Take a <span>breather.</span>", "The ride is on hold. Resume when you are ready.", "RESUME RIDE", "MAIN MENU"],
-      levelComplete: ["LEVEL COMPLETE", "Trail <span>cleared.</span>", "One more step to see your final result.", "VIEW RESULTS", "MAIN MENU"],
-      win: ["YOU WIN", "Trail <span>conquered.</span>", "You made it through Rocket Bike G0264.", "RIDE AGAIN", "MAIN MENU"],
+      levelComplete: ["LEVEL 1 COMPLETE", "Training <span>cleared.</span>", "", "CONTINUE TO LEVEL 2", "MAIN MENU"],
+      win: ["CAMPAIGN COMPLETE", "Trail <span>conquered.</span>", "", "RIDE AGAIN", "MAIN MENU"],
       lose: ["RIDE OVER", "The trail <span>got you.</span>", "A rock hazard ended the ride. Jump earlier to clear it, then try again.", "TRY AGAIN", "MAIN MENU"],
     }[state];
 
@@ -136,7 +172,17 @@ export class Hud {
 
     this.statusKicker.textContent = panels[0];
     this.statusTitle.innerHTML = panels[1];
-    this.statusCopy.textContent = panels[2];
+    if (completion && (state === "levelComplete" || state === "win")) {
+      const score = scoreFormatter.format(completion.score);
+      const elapsed = this.formatElapsedTime(completion.elapsedMs);
+      const ending = state === "levelComplete"
+        ? "Continue when you are ready."
+        : "Campaign complete.";
+      this.statusCopy.textContent =
+        `Level ${completion.levelNumber} · Score ${score} · Time ${elapsed}. ${ending}`;
+    } else {
+      this.statusCopy.textContent = panels[2];
+    }
     this.statusPrimaryLabel.textContent = panels[3];
     this.statusMenuLabel.textContent = panels[4];
   }

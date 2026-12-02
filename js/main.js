@@ -4,7 +4,7 @@ import { Hud } from "./hud.js";
 import { Input } from "./input.js";
 import { getGroundY, updateBike } from "./physics.js";
 import { Particles } from "./particles.js";
-import { level, PLAYER_SCREEN_X } from "./levels.js";
+import { getNextLevel, level, PLAYER_SCREEN_X, selectLevel } from "./levels.js";
 
 const canvas = document.querySelector("#gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -25,9 +25,14 @@ const GAME_STATES = Object.freeze({
 });
 const ALLOWED_TRANSITIONS = {
   [GAME_STATES.MENU]: [GAME_STATES.PLAYING],
-  [GAME_STATES.PLAYING]: [GAME_STATES.PAUSED, GAME_STATES.LEVEL_COMPLETE, GAME_STATES.LOSE],
+  [GAME_STATES.PLAYING]: [
+    GAME_STATES.PAUSED,
+    GAME_STATES.LEVEL_COMPLETE,
+    GAME_STATES.WIN,
+    GAME_STATES.LOSE,
+  ],
   [GAME_STATES.PAUSED]: [GAME_STATES.PLAYING, GAME_STATES.MENU],
-  [GAME_STATES.LEVEL_COMPLETE]: [GAME_STATES.WIN, GAME_STATES.MENU],
+  [GAME_STATES.LEVEL_COMPLETE]: [GAME_STATES.PLAYING, GAME_STATES.MENU],
   [GAME_STATES.WIN]: [GAME_STATES.PLAYING, GAME_STATES.MENU],
   [GAME_STATES.LOSE]: [GAME_STATES.PLAYING, GAME_STATES.MENU],
 };
@@ -65,21 +70,28 @@ function resetRide() {
   exhaustTimer = 0;
   tutorialBoosted = false;
   hud.setTrainingTip(trainingTipForBike());
-  hud.update(bike, gameTime);
+  hud.resetRide(bike);
 }
 
 function trainingTipForBike() {
-  const firstHazard = level.obstacles[0];
-  const finishX = level.length - PLAYER_SCREEN_X;
+  const finishX = level.finishX;
+  const nextHazard = level.obstacles.find((worldX) => worldX > bike.x);
+  const jumpWarningDistance = level.number === 1 ? 420 : 360;
 
-  if (bike.x >= finishX - 250) return "Finish flag ahead—reach it to complete Level 1.";
-  if (bike.x > firstHazard + 60) return "Rock cleared. Keep rolling to the finish flag.";
-  if (bike.x >= firstHazard - 320) return "Rock ahead—press Space to jump early.";
+  if (bike.x >= finishX - 250) return `Finish flag ahead—reach it to complete Level ${level.number}.`;
+  if (level.number === 1 && bike.x > level.obstacles[0] + 60) {
+    return "Rock cleared. Keep rolling to the finish flag.";
+  }
+  if (nextHazard !== undefined && nextHazard - bike.x <= jumpWarningDistance) {
+    return "Rock ahead—press Space to jump early.";
+  }
   if (tutorialBoosted) return "Bursts add heat. Coast until the bar cools before the next launch.";
-  return "Tap W / ↑ for a short burst to accelerate. Space jumps the rock.";
+  return level.number === 1
+    ? "Tap W / ↑ for a short burst to accelerate. Space jumps the rock."
+    : "Clear each rock and ride to the finish flag.";
 }
 
-function setGameState(nextState) {
+function setGameState(nextState, completion = null) {
   if (nextState === gameState) return;
   if (!ALLOWED_TRANSITIONS[gameState].includes(nextState)) {
     throw new Error(`Invalid game state transition: ${gameState} -> ${nextState}`);
@@ -88,7 +100,7 @@ function setGameState(nextState) {
   gameState = nextState;
   input.setEnabled(gameState === GAME_STATES.PLAYING);
   accumulator = 0;
-  hud.showState(gameState);
+  hud.showState(gameState, completion);
   pauseButton.disabled = gameState !== GAME_STATES.PLAYING && gameState !== GAME_STATES.PAUSED;
   pauseButton.setAttribute("aria-pressed", String(gameState === GAME_STATES.PAUSED));
   pauseButton.setAttribute("aria-label", gameState === GAME_STATES.PAUSED ? "Resume game" : "Pause game");
@@ -97,6 +109,18 @@ function setGameState(nextState) {
 
 function startRide() {
   if (![GAME_STATES.MENU, GAME_STATES.LOSE, GAME_STATES.WIN].includes(gameState)) return;
+  if (gameState === GAME_STATES.MENU || gameState === GAME_STATES.WIN) selectLevel(1);
+  resetRide();
+  setGameState(GAME_STATES.PLAYING);
+  audio.start();
+}
+
+function continueToNextLevel() {
+  if (gameState !== GAME_STATES.LEVEL_COMPLETE) return;
+  const nextLevel = getNextLevel();
+  if (!nextLevel) throw new Error("No next level is configured.");
+
+  selectLevel(nextLevel.number);
   resetRide();
   setGameState(GAME_STATES.PLAYING);
   audio.start();
@@ -107,8 +131,9 @@ function returnToMenu() {
     hud.showMenu();
     return;
   }
-  setGameState(GAME_STATES.MENU);
+  selectLevel(1);
   resetRide();
+  setGameState(GAME_STATES.MENU);
 }
 
 function togglePause() {
@@ -212,7 +237,7 @@ function drawTrail(cameraX) {
 }
 
 function drawFinishMarker(cameraX) {
-  const finishX = level.length - PLAYER_SCREEN_X - 80;
+  const finishX = level.finishX - 80;
   if (finishX < cameraX - 30 || finishX > cameraX + GAME_WIDTH + 30) return;
 
   const ground = getGroundY(finishX);
@@ -260,7 +285,12 @@ function update(delta) {
   if (result.crashed) {
     setGameState(GAME_STATES.LOSE);
   } else if (result.finished) {
-    setGameState(GAME_STATES.LEVEL_COMPLETE);
+    const completion = {
+      levelNumber: level.number,
+      score: hud.getScore(bike),
+      elapsedMs: gameTime,
+    };
+    setGameState(getNextLevel() ? GAME_STATES.LEVEL_COMPLETE : GAME_STATES.WIN, completion);
   }
 
   if (gameState === GAME_STATES.PLAYING && bike.velocityX > 2 && gameTime - exhaustTimer > 90) {
@@ -320,7 +350,7 @@ document.querySelector("#backToMenuButton").addEventListener("click", returnToMe
 pauseButton.addEventListener("click", togglePause);
 document.querySelector("#statusPrimaryButton").addEventListener("click", () => {
   if (gameState === GAME_STATES.PAUSED) setGameState(GAME_STATES.PLAYING);
-  else if (gameState === GAME_STATES.LEVEL_COMPLETE) setGameState(GAME_STATES.WIN);
+  else if (gameState === GAME_STATES.LEVEL_COMPLETE) continueToNextLevel();
   else if (gameState === GAME_STATES.WIN || gameState === GAME_STATES.LOSE) startRide();
 });
 document.querySelector("#statusMenuButton").addEventListener("click", returnToMenu);
@@ -364,7 +394,7 @@ input.onStart = () => {
   } else if (gameState === GAME_STATES.PAUSED) {
     setGameState(GAME_STATES.PLAYING);
   } else if (gameState === GAME_STATES.LEVEL_COMPLETE) {
-    setGameState(GAME_STATES.WIN);
+    continueToNextLevel();
   }
 };
 

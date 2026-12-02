@@ -23,7 +23,8 @@ Then open the local URL printed by the server.
 - **P** or **Escape** — pause or resume
 - Gameplay keys do not scroll the page while riding; held inputs clear when the game loses focus or pauses.
 - The HUD awards 10 points per meter traveled and tracks active ride time; the timer pauses with the game.
-- Level 1 is a gentle training trail with one rock and a visible finish flag; on-trail tips teach bursting, cooling, jumping, and the finish objective.
+- Level 1 is a gentle training trail with one rock; completing it shows the score and time and unlocks Level 2, a longer ridge run with four rocks.
+- Finish detection requires forward movement across the finish line. Continuing to Level 2 resets the bike, heat, timer, score, particles, and level-specific tips.
 - Rocket bursts accelerate the bike up to the speed limit; it coasts with rolling friction between bursts, and braking slows it faster. The bike stays within the trail bounds and does not reverse.
 - Heat rises while a rocket burst is active and cools once thrust ends. At 100% the engine overheats and locks boost until heat falls to 32% or lower; the HUD and disabled boost control show the cooling state. The HUD bar transitions through safe, warning, and pulsing critical states.
 - Rock hazards end the ride on contact. Jump early enough to clear the rocks; a collision stops the bike and triggers one crash effect, and retrying resets the ride.
@@ -32,7 +33,7 @@ Movement runs on fixed 60 Hz updates, with physics substeps for longer time step
 
 The on-screen controls also work with mouse, touch, and other pointer input. Sound effects are synthesized in the browser and can be toggled from the menu or header.
 
-The ride moves through menu, playing, paused, level-complete, win, and lose states. Reaching the end of the trail opens the level-complete screen; choose **View Results** to reach the win screen.
+The ride moves through menu, playing, paused, level-complete, win, and lose states. Each completed level shows its score and active ride time; **Continue to Level 2** starts the next course, and completing Level 2 ends the campaign.
 
 ## Project structure
 

@@ -15,7 +15,7 @@
           <span class="wordmark-icon" aria-hidden="true">R</span>
           <span>ROCKET<span class="wordmark-light">BIKE</span></span>
         </a>
-        <p class="topbar-note">LEVEL 1 <span aria-hidden="true">/</span> TRAINING</p>
+        <p class="topbar-note" id="topbarNote">LEVEL 1 / TRAINING</p>
         <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false">
           <span class="sound-indicator" aria-hidden="true"></span>
           SOUND <span data-sound-state>OFF</span>
@@ -25,10 +25,10 @@
       <section class="game-panel" aria-label="Rocket Bike game">
         <div class="game-heading">
           <div>
-            <p class="eyebrow"><span class="live-dot"></span> LEVEL 1 / FIELD TEST</p>
+            <p class="eyebrow"><span class="live-dot"></span><span id="levelEyebrowText">LEVEL 1 / FIELD TEST</span></p>
             <h1>Rocket Bike <span>G0264</span></h1>
           </div>
-          <p class="game-subtitle">Learn the bursts. Clear the rock. Reach the finish.</p>
+          <p class="game-subtitle" id="gameSubtitle">Learn the bursts. Clear the rock. Reach the finish.</p>
         </div>
 
         <div class="hud" role="group" aria-label="Ride statistics">
@@ -64,7 +64,7 @@
             Your browser does not support HTML Canvas.
           </canvas>
           <aside class="training-tip" id="trainingTip" aria-live="polite" hidden>
-            <span class="training-tip-label">LEVEL 1 / FIELD TIP</span>
+            <span class="training-tip-label" id="trainingTipLabel">LEVEL 1 / FIELD TIP</span>
             <p id="trainingTipText"></p>
           </aside>
           <div class="game-overlay" id="gameOverlay">
@@ -123,7 +123,7 @@
               </div>
             </section>
           </div>
-          <div class="canvas-corner canvas-corner-left" aria-hidden="true">RB-G0264 <span>·</span> LEVEL 1</div>
+          <div class="canvas-corner canvas-corner-left" aria-hidden="true">RB-G0264 <span>·</span> <span id="canvasLevelLabel">LEVEL 1</span></div>
           <div class="canvas-corner canvas-corner-right" aria-hidden="true">USE <kbd>W</kbd> OR <kbd>↑</kbd> TO BOOST</div>
         </div>
 
