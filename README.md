@@ -19,7 +19,10 @@ Then open the local URL printed by the server.
 - **Space** — jump
 - **Enter** — start, resume, or continue
 - **P** or **Escape** — pause or resume
+- Throttle accelerates up to the speed limit; release it to coast with rolling friction, or brake to slow faster. The bike stays within the trail bounds and does not reverse.
 - Ease off boost to cool the engine before it overheats and cuts thrust.
+
+Movement runs on fixed 60 Hz updates, with physics substeps for longer time steps to keep acceleration and braking consistent across display frame rates.
 
 The on-screen controls also work with mouse, touch, and other pointer input. Sound effects are synthesized in the browser and can be toggled from the menu or header.
 

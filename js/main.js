@@ -4,7 +4,7 @@ import { Hud } from "./hud.js";
 import { Input } from "./input.js";
 import { getGroundY, updateBike } from "./physics.js";
 import { Particles } from "./particles.js";
-import { level } from "./levels.js";
+import { level, PLAYER_SCREEN_X } from "./levels.js";
 
 const canvas = document.querySelector("#gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -219,7 +219,7 @@ function update(delta) {
 }
 
 function render(timestamp) {
-  const cameraX = Math.max(0, Math.min(level.length - GAME_WIDTH, bike.x - 235));
+  const cameraX = Math.max(0, Math.min(level.length - GAME_WIDTH, bike.x - PLAYER_SCREEN_X));
 
   ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
   drawBackground(cameraX);

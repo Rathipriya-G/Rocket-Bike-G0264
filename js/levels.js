@@ -1,4 +1,7 @@
+export const PLAYER_SCREEN_X = 235;
+
 export const level = {
+  startX: 50,
   length: 7200,
   groundBase: 405,
   obstacles: [640, 1110, 1630, 2190, 2710, 3260, 3790, 4370, 4920, 5510, 6120, 6710],
