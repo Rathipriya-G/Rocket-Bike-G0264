@@ -203,6 +203,10 @@ function update(delta) {
   const frameInput = input.read();
   if (frameInput.jump) audio.jump();
   const result = updateBike(bike, frameInput, delta);
+  if (result.boostActivated) {
+    audio.boost();
+    particles.emit(bike.x - 35, bike.y - 10, "#ffd76a", 7);
+  }
   hud.update(bike);
 
   if (result.crashed) {

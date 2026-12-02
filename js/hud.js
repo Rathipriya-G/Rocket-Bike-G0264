@@ -21,9 +21,16 @@ export class Hud {
     this.speed.textContent = String(Math.round(bike.velocityX * 12));
     this.heatFill.style.width = `${bike.heat}%`;
     this.heatMeter.setAttribute("aria-valuenow", String(Math.round(bike.heat)));
-    this.heatState.textContent = bike.overheated ? "REDLINE" : bike.heat >= 65 ? "HOT" : "COOL";
+    const boosting = bike.boostRemaining > 0;
+    const recharging = !boosting && bike.boostCooldown > 0;
+    if (bike.overheated) this.heatState.textContent = "REDLINE";
+    else if (boosting) this.heatState.textContent = "BOOSTING";
+    else if (recharging) this.heatState.textContent = "RECHARGE";
+    else this.heatState.textContent = bike.heat >= 65 ? "HOT" : "COOL";
     this.heatState.classList.toggle("is-hot", bike.heat >= 65 && !bike.overheated);
     this.heatState.classList.toggle("is-overheated", bike.overheated);
+    this.heatState.classList.toggle("is-boosting", boosting && !bike.overheated);
+    this.heatState.classList.toggle("is-recharging", recharging && !bike.overheated);
     this.heatFill.classList.toggle("is-hot", bike.heat >= 65 && !bike.overheated);
     this.heatFill.classList.toggle("is-overheated", bike.overheated);
   }

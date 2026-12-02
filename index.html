@@ -43,7 +43,7 @@
           <div class="hud-stat hud-stat-right">
             <span class="hud-label">ENGINE HEAT</span>
             <div class="heat-readout">
-              <span class="heat-state" id="heatState">COOL</span>
+              <span class="heat-state" id="heatState" aria-live="polite">COOL</span>
               <span class="heat-track" id="heatMeter" role="meter" aria-label="Engine heat" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                 <span class="heat-fill" id="heatFill"></span>
               </span>
@@ -82,16 +82,16 @@
               <div class="instruction-grid">
                 <div class="instruction-block">
                   <span class="instruction-label">CONTROLS</span>
-                  <p><kbd>W</kbd> / <kbd>↑</kbd><span>Rocket boost</span></p>
+                  <p><kbd>W</kbd> / <kbd>↑</kbd><span>Rocket burst</span></p>
                   <p><kbd>S</kbd> / <kbd>↓</kbd><span>Brake</span></p>
                   <p><kbd>A / ←</kbd><span>Lean back in air</span></p>
                   <p><kbd>D / →</kbd><span>Lean forward in air</span></p>
                   <p><kbd>SPACE</kbd><span>Jump</span></p>
-                  <p><span class="touch-label">TOUCH</span><span>Hold on-screen controls</span></p>
+                  <p><span class="touch-label">TOUCH</span><span>Tap boost; hold brake</span></p>
                 </div>
                 <div class="instruction-block instruction-objective">
                   <span class="instruction-label">MANAGE ENGINE HEAT</span>
-                  <p>Boost heat climbs while the rocket is active. Hit the redline and thrust cuts out. Release boost until the engine cools, then launch again.</p>
+                  <p>Tap W or Up for a short rocket burst. Wait for recharge between launches; heat builds during thrust, so ease off before the engine hits redline.</p>
                 </div>
               </div>
               <button class="menu-button back-button" id="backToMenuButton" type="button">← BACK TO MENU</button>
@@ -120,7 +120,7 @@
             <button class="control-button" id="brakeButton" type="button" aria-label="Brake">
               <span class="control-key">S</span><span>BRAKE</span>
             </button>
-            <button class="control-button control-button-boost" id="throttleButton" type="button" aria-label="Boost">
+            <button class="control-button control-button-boost" id="boostButton" type="button" aria-label="Rocket boost">
               <span class="control-key">W</span><span>BOOST</span>
             </button>
             <button class="control-button" id="jumpButton" type="button" aria-label="Jump">

@@ -7,6 +7,8 @@ export function createBike() {
     angle: 0,
     heat: 0,
     overheated: false,
+    boostRemaining: 0,
+    boostCooldown: 0,
     grounded: true,
     crashed: false,
     jumpBuffer: 0,
@@ -59,7 +61,9 @@ export function drawBike(ctx, bike, time) {
   const riderBob = bike.grounded && bike.velocityX > 0.5
     ? Math.sin(time * 0.012) * 0.8
     : 0;
-  const flameLength = 6 + (Math.sin(time * 0.025) + 1) * 2 + bike.velocityX * 0.4;
+  const flameLength = bike.boostRemaining > 0
+    ? 14 + (Math.sin(time * 0.06) + 1) * 4 + bike.velocityX * 0.2
+    : 0;
 
   ctx.save();
   ctx.translate(bike.x, bike.y);
@@ -67,20 +71,29 @@ export function drawBike(ctx, bike, time) {
   ctx.scale(1.25, 1.25);
   ctx.translate(0, -2.6);
 
-  ctx.beginPath();
-  ctx.moveTo(rear - 7, -8);
-  ctx.lineTo(rear - flameLength - 7, -10);
-  ctx.lineTo(rear - 7, -14);
-  ctx.closePath();
-  ctx.fillStyle = "#f08a4b";
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(rear - 7, -9);
-  ctx.lineTo(rear - flameLength * 0.55 - 7, -10);
-  ctx.lineTo(rear - 7, -12);
-  ctx.closePath();
-  ctx.fillStyle = "#ffe3a1";
-  ctx.fill();
+  if (flameLength > 0) {
+    ctx.beginPath();
+    ctx.moveTo(rear - 7, -7);
+    ctx.lineTo(rear - flameLength - 7, -10);
+    ctx.lineTo(rear - 7, -15);
+    ctx.closePath();
+    ctx.fillStyle = "#f06b3d";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(rear - 7, -9);
+    ctx.lineTo(rear - flameLength * 0.68 - 7, -10);
+    ctx.lineTo(rear - 7, -13);
+    ctx.closePath();
+    ctx.fillStyle = "#ffd76a";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(rear - 7, -10);
+    ctx.lineTo(rear - flameLength * 0.32 - 7, -10);
+    ctx.lineTo(rear - 7, -12);
+    ctx.closePath();
+    ctx.fillStyle = "#fff4d2";
+    ctx.fill();
+  }
 
   drawWheel(ctx, rear, wheelSpin);
   drawWheel(ctx, front, wheelSpin);

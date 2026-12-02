@@ -1,26 +1,34 @@
 import { groundY, level, obstacleAt, PLAYER_SCREEN_X } from "./levels.js";
 
 const REFERENCE_FRAME_MS = 1000 / 60;
-const THROTTLE_ACCELERATION = 0.12;
 const BRAKE_DECELERATION = 0.16;
 const ROLLING_FRICTION = 0.992;
 const MAX_FORWARD_SPEED = 9.2;
+const BOOST_BURST_MS = 420;
+const BOOST_COOLDOWN_MS = 1100;
+const BOOST_ACCELERATION = 0.28;
+const BOOST_IMPULSE = 1.4;
+const BOOST_HEAT_PER_FRAME = 1.6;
 
 export function updateBike(bike, input, delta) {
   if (bike.crashed) return { crashed: true };
 
   let remaining = Math.max(0, delta);
-  let result = { landed: false };
+  let result = { landed: false, boostActivated: false };
+  let boostActivated = false;
   let firstStep = true;
   while (remaining > 0) {
     const substepMs = Math.min(remaining, REFERENCE_FRAME_MS);
-    const stepInput = input.jump && !firstStep ? { ...input, jump: false } : input;
+    const stepInput = !firstStep && (input.jump || input.boost)
+      ? { ...input, jump: false, boost: false }
+      : input;
     result = updateBikeStep(bike, stepInput, substepMs / REFERENCE_FRAME_MS);
-    if (result.crashed || result.finished) return result;
+    boostActivated = boostActivated || result.boostActivated;
+    if (result.crashed || result.finished) return { ...result, boostActivated };
     remaining -= substepMs;
     firstStep = false;
   }
-  return result;
+  return { ...result, boostActivated };
 }
 
 function updateBikeStep(bike, input, step) {
@@ -36,14 +44,27 @@ function updateBikeStep(bike, input, step) {
     bike.jumpBuffer = 0;
   }
 
-  if (input.throttle && !bike.overheated) {
-    bike.velocityX += THROTTLE_ACCELERATION * step;
-    bike.heat = Math.min(100, bike.heat + 0.7 * step);
-    if (bike.heat === 100) bike.overheated = true;
-  } else if (!input.throttle) {
+  let boostActivated = false;
+  if (input.boost && bike.boostCooldown <= 0 && !bike.overheated) {
+    bike.boostRemaining = BOOST_BURST_MS;
+    bike.boostCooldown = BOOST_COOLDOWN_MS;
+    bike.velocityX = Math.min(MAX_FORWARD_SPEED, bike.velocityX + BOOST_IMPULSE);
+    boostActivated = true;
+  }
+
+  if (bike.boostRemaining > 0 && !bike.overheated) {
+    bike.velocityX += BOOST_ACCELERATION * step;
+    bike.heat = Math.min(100, bike.heat + BOOST_HEAT_PER_FRAME * step);
+    if (bike.heat === 100) {
+      bike.overheated = true;
+      bike.boostRemaining = 0;
+    }
+  } else {
     bike.heat = Math.max(0, bike.heat - 0.65 * step);
     if (bike.overheated && bike.heat <= 32) bike.overheated = false;
   }
+  bike.boostRemaining = Math.max(0, bike.boostRemaining - step * REFERENCE_FRAME_MS);
+  bike.boostCooldown = Math.max(0, bike.boostCooldown - step * REFERENCE_FRAME_MS);
 
   if (input.brake) bike.velocityX -= BRAKE_DECELERATION * step;
   bike.velocityX *= Math.pow(ROLLING_FRICTION, step);
@@ -76,11 +97,11 @@ function updateBikeStep(bike, input, step) {
   if (obstacle && bike.y > groundY(obstacle) - 48) {
     bike.crashed = true;
     bike.velocityX = 0;
-    return { crashed: true };
+    return { crashed: true, boostActivated };
   }
 
-  if (bike.x >= finishX) return { finished: true };
-  return { landed: !wasGrounded && bike.grounded };
+  if (bike.x >= finishX) return { finished: true, boostActivated };
+  return { landed: !wasGrounded && bike.grounded, boostActivated };
 }
 
 export function getGroundY(x) {

@@ -1,6 +1,6 @@
 const keyMap = {
-  ArrowUp: "throttle",
-  KeyW: "throttle",
+  ArrowUp: "boost",
+  KeyW: "boost",
   ArrowDown: "brake",
   KeyS: "brake",
   ArrowLeft: "steerLeft",
@@ -15,9 +15,10 @@ export class Input {
     this.keys = new Set();
     this.pointerActions = new Set();
     this.jumpQueued = false;
+    this.boostQueued = false;
     this.enabled = false;
     this.controls = {
-      throttle: document.querySelector("#throttleButton"),
+      boost: document.querySelector("#boostButton"),
       brake: document.querySelector("#brakeButton"),
       jump: document.querySelector("#jumpButton"),
     };
@@ -30,6 +31,7 @@ export class Input {
       if (keyMap[event.code] && this.enabled) {
         event.preventDefault();
         if (event.code === "Space" && !this.keys.has(event.code)) this.jumpQueued = true;
+        if (keyMap[event.code] === "boost" && !this.keys.has(event.code)) this.boostQueued = true;
         this.keys.add(event.code);
         this.updateButtons();
       }
@@ -51,6 +53,7 @@ export class Input {
         button.setPointerCapture(event.pointerId);
         this.pointerActions.add(action);
         if (action === "jump") this.jumpQueued = true;
+        if (action === "boost") this.boostQueued = true;
         this.updateButtons();
       });
       const release = () => {
@@ -67,13 +70,14 @@ export class Input {
     const pressed = (action) => this.pointerActions.has(action)
       || [...this.keys].some((code) => keyMap[code] === action);
     const input = {
-      throttle: pressed("throttle"),
+      boost: this.boostQueued,
       brake: pressed("brake"),
       steerLeft: pressed("steerLeft"),
       steerRight: pressed("steerRight"),
       jump: this.jumpQueued,
     };
     this.jumpQueued = false;
+    this.boostQueued = false;
     this.updateButtons();
     return input;
   }
@@ -82,6 +86,7 @@ export class Input {
     this.keys.clear();
     this.pointerActions.clear();
     this.jumpQueued = false;
+    this.boostQueued = false;
     this.updateButtons();
   }
 

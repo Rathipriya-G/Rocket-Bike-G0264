@@ -244,6 +244,15 @@ h1 span,
   color: #ff756b;
 }
 
+.heat-state.is-boosting {
+  color: #ffd76a;
+  text-shadow: 0 0 8px rgba(255, 215, 106, 0.55);
+}
+
+.heat-state.is-recharging {
+  color: #77c5b0;
+}
+
 .heat-track {
   width: 104px;
   height: 5px;

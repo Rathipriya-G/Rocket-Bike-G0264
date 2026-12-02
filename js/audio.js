@@ -31,6 +31,10 @@ export class AudioEffects {
     this.tone(470, 0.12, "triangle");
   }
 
+  boost() {
+    this.tone(190, 0.18, "sawtooth", 0.045);
+  }
+
   crash() {
     this.tone(110, 0.3, "sawtooth", 0.05);
   }

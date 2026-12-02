@@ -14,7 +14,7 @@ Then open the local URL printed by the server.
 
 ## Controls
 
-- **W** or **Up Arrow** — boost
+- **W** or **Up Arrow** — fire a short rocket burst (wait for recharge before the next burst)
 - **S** or **Down Arrow** — brake
 - **A** or **Left Arrow** — lean back in the air
 - **D** or **Right Arrow** — lean forward in the air
@@ -22,8 +22,8 @@ Then open the local URL printed by the server.
 - **Enter** — start, resume, or continue
 - **P** or **Escape** — pause or resume
 - Gameplay keys do not scroll the page while riding; held inputs clear when the game loses focus or pauses.
-- Throttle accelerates up to the speed limit; release it to coast with rolling friction, or brake to slow faster. The bike stays within the trail bounds and does not reverse.
-- Ease off boost to cool the engine before it overheats and cuts thrust.
+- Rocket bursts accelerate the bike up to the speed limit; it coasts with rolling friction between bursts, and braking slows it faster. The bike stays within the trail bounds and does not reverse.
+- Bursts add engine heat; watch the HUD, allow it to cool, and avoid the redline.
 
 Movement runs on fixed 60 Hz updates, with physics substeps for longer time steps to keep acceleration and braking consistent across display frame rates.
 
