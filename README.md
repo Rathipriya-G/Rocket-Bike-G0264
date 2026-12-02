@@ -30,7 +30,7 @@ The ride moves through menu, playing, paused, level-complete, win, and lose stat
 ```text
 css/style.css       Page layout and responsive styling
 js/main.js          Fixed-step game loop, state transitions, and rendering
-js/bike.js          Bike state and drawing
+js/bike.js          Bike state, animated rider, and Canvas artwork
 js/physics.js       Movement, terrain contact, and collisions
 js/levels.js        Trail terrain and obstacle layout
 js/hud.js           Ride statistics and overlays
