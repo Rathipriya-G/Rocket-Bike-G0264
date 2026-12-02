@@ -103,10 +103,10 @@ function trainingTipForBike() {
   if (tutorialBoosted) return "Bursts add heat. Coast until the bar cools before the next launch.";
   return level.number === 1
     ? "Tap W / ↑ for a short burst to accelerate. Space jumps the rock."
-    : "Clear each rock and ride to the finish flag.";
+    : `${Math.ceil(Math.max(0, level.timeLimitMs - gameTime) / 1000)} sec. left—pace bursts, cool the engine, and reach the finish.`;
 }
 
-function setGameState(nextState, completion = null) {
+function setGameState(nextState, completion = null, failureReason = null) {
   if (nextState === gameState) return;
   if (!ALLOWED_TRANSITIONS[gameState].includes(nextState)) {
     throw new Error(`Invalid game state transition: ${gameState} -> ${nextState}`);
@@ -115,7 +115,7 @@ function setGameState(nextState, completion = null) {
   gameState = nextState;
   input.setEnabled(gameState === GAME_STATES.PLAYING);
   accumulator = 0;
-  hud.showState(gameState, completion);
+  hud.showState(gameState, completion, failureReason);
   pauseButton.disabled = gameState !== GAME_STATES.PLAYING && gameState !== GAME_STATES.PAUSED;
   pauseButton.setAttribute("aria-pressed", String(gameState === GAME_STATES.PAUSED));
   pauseButton.setAttribute("aria-label", gameState === GAME_STATES.PAUSED ? "Resume game" : "Pause game");
@@ -344,6 +344,8 @@ function update(delta) {
       elapsedMs: gameTime,
     };
     setGameState(getNextLevel() ? GAME_STATES.LEVEL_COMPLETE : GAME_STATES.WIN, completion);
+  } else if (level.timeLimitMs && gameTime >= level.timeLimitMs) {
+    setGameState(GAME_STATES.LOSE, null, "timeout");
   }
 
   if (gameState === GAME_STATES.PLAYING && bike.velocityX > 2 && gameTime - exhaustTimer > 90) {

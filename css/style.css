@@ -217,6 +217,14 @@ h1 span,
   white-space: nowrap;
 }
 
+.hud-stat-time.is-time-warning .hud-value {
+  color: #f4c267;
+}
+
+.hud-stat-time.is-time-critical .hud-value {
+  color: #ff756b;
+}
+
 .hud-value-level {
   font-size: 16px;
   letter-spacing: -0.03em;

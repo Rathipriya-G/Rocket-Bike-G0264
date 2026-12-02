@@ -22,9 +22,10 @@ Then open the local URL printed by the server.
 - **Enter** — start, resume, or continue
 - **P** or **Escape** — pause or resume
 - Gameplay keys do not scroll the page while riding; held inputs clear when the game loses focus or pauses.
-- The HUD awards 10 points per meter traveled and tracks active ride time; the timer pauses with the game.
+- The HUD awards 10 points per meter traveled and tracks active ride time in Level 1; Level 2 has a visible 30-second countdown. Both timers pause with the game.
 - Level 1 is a gentle training trail with one rock; completing it shows the score and time and unlocks Level 2, a longer, steeper ridge run with six rocks, a timed lift gate, and a cool mountain palette.
 - The Level 2 gate follows a repeatable opening cycle. It safely blocks the bike when closed and stays raised while the bike passes through.
+- Reach the Level 2 finish before the countdown expires. Measured rocket bursts, heat management, and the gate's opening cycle leave a fair route within the limit.
 - Finish detection requires forward movement across the finish line. Continuing to Level 2 resets the bike, heat, timer, score, particles, and level-specific tips.
 - Rocket bursts accelerate the bike up to the speed limit; it coasts with rolling friction between bursts, and braking slows it faster. The bike stays within the trail bounds and does not reverse.
 - Heat rises while a rocket burst is active and cools once thrust ends. At 100% the engine overheats and locks boost until heat falls to 32% or lower; the HUD and disabled boost control show the cooling state. The HUD bar transitions through safe, warning, and pulsing critical states.

@@ -7,16 +7,26 @@ import {
 import { level, PLAYER_START_X } from "./levels.js";
 
 const SCORE_POINTS_PER_METER = 10;
+const TIME_WARNING_MS = 10000;
+const TIME_CRITICAL_MS = 5000;
 const scoreFormatter = new Intl.NumberFormat();
 
 function setTextContent(element, value) {
   if (element.textContent !== value) element.textContent = value;
 }
 
+function formatTime(seconds) {
+  const minutes = String(Math.floor(seconds / 60)).padStart(2, "0");
+  const remainder = String(seconds % 60).padStart(2, "0");
+  return `${minutes}:${remainder}`;
+}
+
 export class Hud {
   constructor() {
     this.score = document.querySelector("#score");
     this.elapsedTime = document.querySelector("#elapsedTime");
+    this.timeLabel = document.querySelector("#timeLabel");
+    this.timeStat = this.elapsedTime.closest(".hud-stat");
     this.currentLevel = document.querySelector("#currentLevel");
     this.topbarNote = document.querySelector("#topbarNote");
     this.levelEyebrowText = document.querySelector("#levelEyebrowText");
@@ -41,7 +51,7 @@ export class Hud {
     this.statusPrimaryLabel = document.querySelector("#statusPrimaryLabel");
     this.statusMenuLabel = document.querySelector("#statusMenuLabel");
     this.lastScore = -1;
-    this.lastElapsedSeconds = -1;
+    this.lastDisplayedSeconds = -1;
     this.setLevel(level);
   }
 
@@ -50,11 +60,12 @@ export class Hud {
     setTextContent(this.currentLevel, `${nextLevel.number} · ${nextLevel.name}`);
     setTextContent(this.topbarNote, `LEVEL ${nextLevel.number} / ${nextLevel.name}`);
     setTextContent(this.levelEyebrowText, `LEVEL ${nextLevel.number} / FIELD TEST`);
+    setTextContent(this.timeLabel, nextLevel.timeLimitMs ? "TIME LEFT" : "TIME");
     setTextContent(
       this.gameSubtitle,
       nextLevel.number === 1
         ? "Learn the bursts. Clear the rock. Reach the finish."
-        : "Boost smart. Clear the rocks. Reach the finish.",
+        : "Beat the timer. Manage heat. Reach the finish.",
     );
     setTextContent(this.canvasLevelLabel, `LEVEL ${nextLevel.number}`);
     setTextContent(this.trainingTipLabel, `LEVEL ${nextLevel.number} / FIELD TIP`);
@@ -67,14 +78,17 @@ export class Hud {
 
   formatElapsedTime(elapsedMs) {
     const elapsedSeconds = Math.floor(Math.max(0, elapsedMs) / 1000);
-    const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
-    const seconds = String(elapsedSeconds % 60).padStart(2, "0");
-    return `${minutes}:${seconds}`;
+    return formatTime(elapsedSeconds);
+  }
+
+  formatCountdown(remainingMs) {
+    const remainingSeconds = Math.ceil(Math.max(0, remainingMs) / 1000);
+    return formatTime(remainingSeconds);
   }
 
   resetRide(bike) {
     this.lastScore = -1;
-    this.lastElapsedSeconds = -1;
+    this.lastDisplayedSeconds = -1;
     this.setLevel(level);
     this.update(bike);
   }
@@ -89,11 +103,27 @@ export class Hud {
       setTextContent(this.score, scoreFormatter.format(score));
       this.lastScore = score;
     }
-    const elapsedSeconds = Math.floor(Math.max(0, elapsedMs) / 1000);
-    if (elapsedSeconds !== this.lastElapsedSeconds) {
-      setTextContent(this.elapsedTime, this.formatElapsedTime(elapsedMs));
-      this.lastElapsedSeconds = elapsedSeconds;
+    const remainingMs = level.timeLimitMs
+      ? Math.max(0, level.timeLimitMs - elapsedMs)
+      : null;
+    const displaySeconds = remainingMs === null
+      ? Math.floor(Math.max(0, elapsedMs) / 1000)
+      : Math.ceil(remainingMs / 1000);
+    if (displaySeconds !== this.lastDisplayedSeconds) {
+      setTextContent(
+        this.elapsedTime,
+        remainingMs === null ? this.formatElapsedTime(elapsedMs) : this.formatCountdown(remainingMs),
+      );
+      this.lastDisplayedSeconds = displaySeconds;
     }
+    this.timeStat.classList.toggle(
+      "is-time-warning",
+      remainingMs !== null && remainingMs <= TIME_WARNING_MS && remainingMs > TIME_CRITICAL_MS,
+    );
+    this.timeStat.classList.toggle(
+      "is-time-critical",
+      remainingMs !== null && remainingMs <= TIME_CRITICAL_MS,
+    );
     setTextContent(this.speed, String(Math.round(bike.velocityX * 12)));
     const heat = Math.max(0, Math.min(MAX_HEAT, bike.heat));
     const heatPercent = Math.round(heat);
@@ -155,13 +185,21 @@ export class Hud {
     return !this.instructionsPanel.hidden;
   }
 
-  showState(state, completion = null) {
-    const panels = {
-      paused: ["PAUSED", "Take a <span>breather.</span>", "The ride is on hold. Resume when you are ready.", "RESUME RIDE", "MAIN MENU"],
-      levelComplete: ["LEVEL 1 COMPLETE", "Training <span>cleared.</span>", "", "CONTINUE TO LEVEL 2", "MAIN MENU"],
-      win: ["CAMPAIGN COMPLETE", "Trail <span>conquered.</span>", "", "RIDE AGAIN", "MAIN MENU"],
-      lose: ["RIDE OVER", "The trail <span>got you.</span>", "A rock hazard ended the ride. Jump earlier to clear it, then try again.", "TRY AGAIN", "MAIN MENU"],
-    }[state];
+  showState(state, completion = null, failureReason = null) {
+    const panels = state === "lose" && failureReason === "timeout"
+      ? [
+        "TIME EXPIRED",
+        "Clock <span>ran out.</span>",
+        "The Level 2 countdown reached zero before the finish. Time your bursts, manage heat, and try again.",
+        "TRY AGAIN",
+        "MAIN MENU",
+      ]
+      : {
+        paused: ["PAUSED", "Take a <span>breather.</span>", "The ride is on hold. Resume when you are ready.", "RESUME RIDE", "MAIN MENU"],
+        levelComplete: ["LEVEL 1 COMPLETE", "Training <span>cleared.</span>", "", "CONTINUE TO LEVEL 2", "MAIN MENU"],
+        win: ["CAMPAIGN COMPLETE", "Trail <span>conquered.</span>", "", "RIDE AGAIN", "MAIN MENU"],
+        lose: ["RIDE OVER", "The trail <span>got you.</span>", "A rock hazard ended the ride. Jump earlier to clear it, then try again.", "TRY AGAIN", "MAIN MENU"],
+      }[state];
 
     this.startMenuPanel.hidden = state !== "menu";
     this.instructionsPanel.hidden = true;

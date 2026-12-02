@@ -31,6 +31,7 @@ export const levels = [
     startX: 50,
     length: 4550,
     finishX: 4315,
+    timeLimitMs: 30000,
     groundBase: 405,
     terrain: { short: 24, medium: 12, long: 16 },
     palette: {
