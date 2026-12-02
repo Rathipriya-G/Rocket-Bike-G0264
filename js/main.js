@@ -8,6 +8,8 @@ import { level } from "./levels.js";
 
 const canvas = document.querySelector("#gameCanvas");
 const ctx = canvas.getContext("2d");
+const GAME_WIDTH = 960;
+const GAME_HEIGHT = 540;
 const input = new Input();
 const hud = new Hud();
 const particles = new Particles();
@@ -17,6 +19,20 @@ let running = false;
 let lastFrame = 0;
 let elapsed = 0;
 let exhaustTimer = 0;
+
+function resizeCanvas() {
+  const { width, height } = canvas.getBoundingClientRect();
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  const pixelWidth = Math.round(width * pixelRatio);
+  const pixelHeight = Math.round(height * pixelRatio);
+
+  if (!pixelWidth || !pixelHeight) return;
+  if (canvas.width === pixelWidth && canvas.height === pixelHeight) return;
+
+  canvas.width = pixelWidth;
+  canvas.height = pixelHeight;
+  ctx.setTransform(pixelWidth / GAME_WIDTH, 0, 0, pixelHeight / GAME_HEIGHT, 0, 0);
+}
 
 function resetRide() {
   bike = createBike();
@@ -34,12 +50,12 @@ function startRide() {
 }
 
 function drawBackground(cameraX) {
-  const sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  const sky = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT);
   sky.addColorStop(0, "#bfd3a4");
   sky.addColorStop(0.72, "#e5d6a5");
   sky.addColorStop(1, "#e9c888");
   ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
   ctx.fillStyle = "rgba(255, 246, 202, 0.55)";
   ctx.beginPath();
@@ -51,24 +67,24 @@ function drawBackground(cameraX) {
 
   ctx.strokeStyle = "rgba(52, 82, 57, 0.11)";
   ctx.lineWidth = 1;
-  for (let x = -((cameraX * 0.35) % 46); x < canvas.width; x += 46) {
+  for (let x = -((cameraX * 0.35) % 46); x < GAME_WIDTH; x += 46) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
-    ctx.lineTo(x, canvas.height);
+    ctx.lineTo(x, GAME_HEIGHT);
     ctx.stroke();
   }
 }
 
 function drawRidge(cameraX, parallax, baseY, color, amplitude, frequency) {
   ctx.beginPath();
-  ctx.moveTo(0, canvas.height);
-  for (let screenX = 0; screenX <= canvas.width; screenX += 8) {
+  ctx.moveTo(0, GAME_HEIGHT);
+  for (let screenX = 0; screenX <= GAME_WIDTH; screenX += 8) {
     const worldX = screenX + cameraX * parallax;
     const y = baseY + Math.sin(worldX * frequency) * amplitude
       + Math.sin(worldX * frequency * 0.43 + 2) * amplitude * 0.5;
     ctx.lineTo(screenX, y);
   }
-  ctx.lineTo(canvas.width, canvas.height);
+  ctx.lineTo(GAME_WIDTH, GAME_HEIGHT);
   ctx.closePath();
   ctx.fillStyle = color;
   ctx.fill();
@@ -76,18 +92,18 @@ function drawRidge(cameraX, parallax, baseY, color, amplitude, frequency) {
 
 function drawTrail(cameraX) {
   ctx.beginPath();
-  ctx.moveTo(0, canvas.height);
+  ctx.moveTo(0, GAME_HEIGHT);
   const firstWorldX = Math.floor(cameraX / 6) * 6;
-  for (let worldX = firstWorldX; worldX <= cameraX + canvas.width; worldX += 6) {
+  for (let worldX = firstWorldX; worldX <= cameraX + GAME_WIDTH; worldX += 6) {
     ctx.lineTo(worldX, getGroundY(worldX));
   }
-  ctx.lineTo(cameraX + canvas.width, canvas.height);
+  ctx.lineTo(cameraX + GAME_WIDTH, GAME_HEIGHT);
   ctx.closePath();
   ctx.fillStyle = "#526b48";
   ctx.fill();
 
   ctx.beginPath();
-  for (let worldX = firstWorldX; worldX <= cameraX + canvas.width; worldX += 6) {
+  for (let worldX = firstWorldX; worldX <= cameraX + GAME_WIDTH; worldX += 6) {
     const y = getGroundY(worldX);
     if (worldX === firstWorldX) ctx.moveTo(worldX, y);
     else ctx.lineTo(worldX, y);
@@ -97,7 +113,7 @@ function drawTrail(cameraX) {
   ctx.stroke();
 
   ctx.fillStyle = "rgba(222, 222, 156, 0.4)";
-  for (let worldX = Math.floor(cameraX / 130) * 130; worldX < cameraX + canvas.width; worldX += 130) {
+  for (let worldX = Math.floor(cameraX / 130) * 130; worldX < cameraX + GAME_WIDTH; worldX += 130) {
     const ground = getGroundY(worldX);
     ctx.beginPath();
     ctx.ellipse(worldX, ground + 23, 18, 3, 0, 0, Math.PI * 2);
@@ -105,7 +121,7 @@ function drawTrail(cameraX) {
   }
 
   level.obstacles.forEach((worldX) => {
-    if (worldX < cameraX - 40 || worldX > cameraX + canvas.width + 40) return;
+    if (worldX < cameraX - 40 || worldX > cameraX + GAME_WIDTH + 40) return;
     const x = worldX;
     const y = getGroundY(worldX);
     ctx.fillStyle = "#4a5143";
@@ -131,9 +147,9 @@ function render(timestamp) {
   const delta = lastFrame ? Math.min(timestamp - lastFrame, 34) : 16.67;
   lastFrame = timestamp;
   elapsed += delta;
-  const cameraX = Math.max(0, Math.min(level.length - canvas.width, bike.x - 235));
+  const cameraX = Math.max(0, Math.min(level.length - GAME_WIDTH, bike.x - 235));
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
   drawBackground(cameraX);
   ctx.save();
   ctx.translate(-cameraX, 0);
@@ -179,5 +195,7 @@ document.querySelector("#soundToggle").addEventListener("click", (event) => {
 });
 input.onStart = startRide;
 
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
 resetRide();
 requestAnimationFrame(render);
