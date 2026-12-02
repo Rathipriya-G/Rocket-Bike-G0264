@@ -1,0 +1,38 @@
+# Rocket Bike
+
+A small, browser-based bike riding game made with HTML5, CSS3, vanilla JavaScript, and the Canvas 2D API. No build step or third-party dependencies are required.
+
+## Run locally
+
+Open `index.html` in a modern browser. If your browser blocks JavaScript modules on local files, serve the project folder with any static file server, for example:
+
+```sh
+npx serve .
+```
+
+Then open the local URL printed by the server.
+
+## Controls
+
+- **W** or **Up Arrow** — boost
+- **S** or **Down Arrow** — brake
+- **Space** — jump
+- **Enter** — start or restart
+
+The on-screen controls also work with mouse, touch, and other pointer input. Sound effects are synthesized in the browser and can be toggled from the header.
+
+## Project structure
+
+```text
+css/style.css       Page layout and responsive styling
+js/main.js          Game loop and rendering
+js/bike.js          Bike state and drawing
+js/physics.js       Movement, terrain contact, and collisions
+js/levels.js        Trail terrain and obstacle layout
+js/hud.js           Ride statistics and overlays
+js/input.js         Keyboard and pointer controls
+js/audio.js         Optional synthesized sound effects
+js/particles.js     Boost and crash particles
+assests/images/     Reserved for game images
+assests/sounds/     Reserved for game audio
+```

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101916">
+    <meta name="description" content="Ride, boost, and fly across the Rocket Bike trail.">
+    <title>Rocket Bike — Trail Run</title>
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <a class="wordmark" href="./" aria-label="Rocket Bike home">
+          <span class="wordmark-icon" aria-hidden="true">R</span>
+          <span>ROCKET<span class="wordmark-light">BIKE</span></span>
+        </a>
+        <p class="topbar-note">TRAIL RUN <span aria-hidden="true">/</span> RIDER 01</p>
+        <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false">
+          <span class="sound-indicator" aria-hidden="true"></span>
+          SOUND <span id="soundState">OFF</span>
+        </button>
+      </header>
+
+      <section class="game-panel" aria-label="Rocket Bike game">
+        <div class="game-heading">
+          <div>
+            <p class="eyebrow"><span class="live-dot"></span> FIELD TEST 001</p>
+            <h1>Find your <span>air.</span></h1>
+          </div>
+          <p class="game-subtitle">A little throttle goes a long way.</p>
+        </div>
+
+        <div class="hud" aria-label="Ride statistics">
+          <div class="hud-stat">
+            <span class="hud-label">DISTANCE</span>
+            <span class="hud-value"><span id="distance">000</span><small>m</small></span>
+          </div>
+          <div class="hud-stat hud-stat-center">
+            <span class="hud-label">SPEED</span>
+            <span class="hud-value"><span id="speed">0</span><small>km/h</small></span>
+          </div>
+          <div class="hud-stat hud-stat-right">
+            <span class="hud-label">BOOST</span>
+            <span class="fuel-track"><span class="fuel-fill" id="fuelFill"></span></span>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="gameCanvas" width="960" height="540" aria-label="Ride the bike over the trail">
+            Your browser does not support HTML Canvas.
+          </canvas>
+          <div class="game-overlay" id="gameOverlay">
+            <p class="overlay-kicker" id="overlayKicker">YOUR RIDE STARTS HERE</p>
+            <h2 id="overlayTitle">Ready to <span>launch?</span></h2>
+            <p class="overlay-copy" id="overlayCopy">Clear the rocks, catch some air, and see how far the trail takes you.</p>
+            <button class="start-button" id="startButton" type="button">
+              <span id="startButtonLabel">START RIDE</span><span aria-hidden="true">↗</span>
+            </button>
+            <p class="overlay-hint">PRESS ENTER TO RIDE</p>
+          </div>
+          <div class="canvas-corner canvas-corner-left" aria-hidden="true">RB-01 <span>·</span> OPEN TRAIL</div>
+          <div class="canvas-corner canvas-corner-right" aria-hidden="true">USE <kbd>W</kbd> OR <kbd>↑</kbd> TO BOOST</div>
+        </div>
+
+        <div class="controls" aria-label="Game controls">
+          <div class="control-group">
+            <button class="control-button" id="brakeButton" type="button" aria-label="Brake">
+              <span class="control-key">S</span><span>BRAKE</span>
+            </button>
+            <button class="control-button control-button-boost" id="throttleButton" type="button" aria-label="Boost">
+              <span class="control-key">W</span><span>BOOST</span>
+            </button>
+            <button class="control-button" id="jumpButton" type="button" aria-label="Jump">
+              <span class="control-key">SPACE</span><span>JUMP</span>
+            </button>
+          </div>
+          <p class="control-tip">TIP <span>Build speed before the hills to get more hang time.</span></p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>BUILT FOR THE LONG WAY ROUND.</span>
+        <span>ROCKET BIKE <span class="footer-year">· CANVAS EDITION</span></span>
+      </footer>
+    </main>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
