@@ -50,7 +50,6 @@ let bike = createBike();
 let gameState = GAME_STATES.MENU;
 let lastFrameTime = 0;
 let accumulator = 0;
-let animationFrameId = 0;
 let gameTime = 0;
 let exhaustTimer = 0;
 let boostTrailTimer = 0;
@@ -489,7 +488,7 @@ function gameLoop(timestamp) {
   }
 
   render();
-  animationFrameId = requestAnimationFrame(gameLoop);
+  requestAnimationFrame(gameLoop);
 }
 
 document.querySelector("#playButton").addEventListener("click", startRide);
@@ -574,4 +573,4 @@ document.addEventListener("visibilitychange", () => {
 resizeCanvas();
 resetRide();
 hud.showState(gameState);
-if (!animationFrameId) animationFrameId = requestAnimationFrame(gameLoop);
+requestAnimationFrame(gameLoop);

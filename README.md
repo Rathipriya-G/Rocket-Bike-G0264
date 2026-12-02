@@ -1,58 +1,76 @@
-# Rocket Bike
+# Rocket Bike G0264
 
-A small, browser-based bike riding game made with HTML5, CSS3, vanilla JavaScript, and the Canvas 2D API. No build step or third-party dependencies are required.
+A browser-based bike game built with HTML5, CSS3, vanilla JavaScript, and the Canvas 2D API. It has no build step or third-party runtime dependencies.
 
 ## Run locally
 
-Open `index.html` in a modern browser. If your browser blocks JavaScript modules on local files, serve the project folder with any static file server, for example:
+Use a modern browser with Canvas 2D and JavaScript module support. Serving the project over localhost is recommended because browsers may block JavaScript modules when `index.html` is opened directly as a `file://` URL.
 
-```sh
-npx serve .
+From the project root, start Python's built-in static server:
+
+```powershell
+py -m http.server 8000
 ```
 
-Then open the local URL printed by the server.
+If the `py` launcher is unavailable, use `python -m http.server 8000` or `python3 -m http.server 8000`. Open [http://localhost:8000](http://localhost:8000) in your browser. Stop the server with Ctrl+C.
 
 ## Controls
 
-- **W** or **Up Arrow** — fire a short rocket burst (wait for recharge before the next burst)
-- **S** or **Down Arrow** — brake
-- **A** or **Left Arrow** — lean back in the air
-- **D** or **Right Arrow** — lean forward in the air
-- **Space** — jump
-- **Enter** — start, resume, or continue
-- **P** or **Escape** — pause or resume
-- **R** or the **RESTART** button — restart the current level with a fresh bike, heat, score, and timer
-- Gameplay keys do not scroll the page while riding; held inputs clear when the game loses focus or pauses.
-- Pausing stops bike movement, level hazards, effects, and the active timer/countdown until play resumes.
-- The HUD awards 10 points per meter traveled and tracks active ride time in Level 1; Level 2 has a visible 30-second countdown. Both timers pause with the game.
-- Level 1 is a gentle training trail with one rock; completing it shows the score and time and unlocks Level 2, a longer, steeper ridge run with six rocks, a timed lift gate, and a cool mountain palette.
-- The Level 2 gate follows a repeatable opening cycle. It safely blocks the bike when closed and stays raised while the bike passes through.
-- Reach the Level 2 finish before the countdown expires. Measured rocket bursts, heat management, and the gate's opening cycle leave a fair route within the limit.
-- Rocket flames, boost trails, exhaust, and collision sparks/rings are visual-only effects with bounded, self-cleaning particles; they do not affect movement or collisions.
-- Finish detection requires forward movement across the finish line. Continuing to Level 2 resets the bike, heat, timer, score, particles, and level-specific tips.
-- Rocket bursts accelerate the bike up to the speed limit; it coasts with rolling friction between bursts, and braking slows it faster. The bike stays within the trail bounds and does not reverse.
-- Heat rises while a rocket burst is active and cools once thrust ends. At 100% the engine overheats and locks boost until heat falls to 32% or lower; the HUD and disabled boost control show the cooling state. The HUD bar transitions through safe, warning, and pulsing critical states.
-- Rock hazards end the ride on contact. Jump early enough to clear the rocks; a collision stops the bike and triggers one crash effect, and retrying resets the ride.
-- Finish and failure screens explain the outcome and show the final level score and active ride time. Retry starts the current level again; completing the campaign offers a fresh ride or return to the menu.
+| Input | Action |
+| --- | --- |
+| W or Up Arrow | Tap for one short rocket burst |
+| S or Down Arrow | Brake while held |
+| A or Left Arrow | Lean back while airborne |
+| D or Right Arrow | Lean forward while airborne |
+| Space | Jump over rocks |
+| P or Escape | Pause or resume |
+| R or Restart button | Restart the current level |
+| Enter | Start, resume, continue, or retry |
 
-Movement runs on fixed 60 Hz updates, with physics substeps for longer time steps to keep acceleration and braking consistent across display frame rates.
+The on-screen brake, boost, and jump controls also support pointer and touch input. Tap boost or jump; hold brake. Sound effects can be toggled from the menu or header.
 
-The on-screen controls also work with mouse, touch, and other pointer input. Original sound effects for boost, overheating, collisions, and level completion are synthesized in the browser and can be toggled from the menu or header. Sound is optional; the game remains playable when Web Audio is unavailable.
+## Mechanics
 
-The ride moves through menu, playing, paused, level-complete, win, and lose states. Each completed level shows its score and active ride time; **Continue to Level 2** starts the next course, and completing Level 2 ends the campaign.
+- Rocket bursts accelerate the bike; it coasts between bursts and braking reduces speed. A cooldown limits how often another burst can start.
+- Boosting adds engine heat. Heat cools after thrust ends. At 100% the engine overheats and boost stays locked until heat falls to 32% or lower.
+- The HUD shows score, time, level, speed, and engine heat. Score is earned by distance and resets for each level.
+- Rock contact ends the ride. Jump early to clear hazards. A closed lift gate blocks progress without causing a crash.
+- Pause stops gameplay and the active timer. Restart resets the bike, heat, score, timer, and level effects.
+- Sound effects are synthesized with Web Audio. No sound files are required, and the game remains playable if Web Audio is unavailable.
+
+## Levels
+
+1. **Training** — An untimed introduction with a single rock and a finish line. Complete it to continue to Level 2.
+2. **Ridge Run** — A longer route with six rocks, a repeating lift-gate cycle, and a 30-second countdown. Time boost bursts, cool the engine, and pass the gate while it is open.
+
+The completion and failure screens show the score and ride time for the current level. A collision or Level 2 timeout offers a retry; completing both levels offers a fresh campaign.
+
+## Testing
+
+There is no automated test runner configured. After starting the local server, use this manual smoke-test checklist:
+
+1. Open the instructions, start a ride, and check keyboard and on-screen controls.
+2. Tap boost, release it, and observe acceleration, heat gain, cooldown, and cooling. Repeated bursts should trigger overheat lockout; wait for heat to reach 32% or lower and verify boost returns.
+3. On Level 1, collide with the rock and verify the loss screen and retry. Restart and jump the rock, then reach the finish and continue to Level 2.
+4. On Level 2, watch the gate open and close, pass it while open, and reach the finish before the countdown expires. Separately, let the timer expire and verify the timeout screen.
+5. Pause during Level 2 and confirm the countdown stops. Resume, restart, and confirm the ride state resets.
+6. Check the browser developer console for errors.
 
 ## Project structure
 
 ```text
+index.html          Game page and interface
 css/style.css       Page layout and responsive styling
-js/main.js          Fixed-step game loop, state transitions, and rendering
-js/bike.js          Bike state, animated rider, and Canvas artwork
+js/main.js          Game loop, state transitions, and Canvas rendering
+js/bike.js          Bike state and Canvas artwork
 js/physics.js       Movement, terrain contact, and collisions
-js/levels.js        Trail terrain and obstacle layout
-js/hud.js           Ride statistics and overlays
+js/levels.js        Terrain, obstacles, and lift-gate timing
+js/hud.js           Ride statistics and status panels
 js/input.js         Keyboard and pointer controls
 js/audio.js         Optional synthesized sound effects
-js/particles.js     Boost and crash particles
-assests/images/     Reserved for game images
-assests/sounds/     Reserved for game audio
+js/particles.js     Boost, exhaust, and collision effects
+assests/images/     Reserved for image assets
+assests/sounds/     Reserved for sound assets
 ```
+
+The asset folders currently contain placeholders only; the game does not reference external image or sound files.
