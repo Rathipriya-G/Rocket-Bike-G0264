@@ -1,3 +1,9 @@
+import {
+  HEAT_CRITICAL_THRESHOLD,
+  HEAT_WARNING_THRESHOLD,
+  MAX_HEAT,
+} from "./physics.js";
+
 export class Hud {
   constructor() {
     this.distance = document.querySelector("#distance");
@@ -19,20 +25,38 @@ export class Hud {
   update(bike) {
     this.distance.textContent = String(Math.floor((bike.x - 90) / 10)).padStart(3, "0");
     this.speed.textContent = String(Math.round(bike.velocityX * 12));
-    this.heatFill.style.width = `${bike.heat}%`;
-    this.heatMeter.setAttribute("aria-valuenow", String(Math.round(bike.heat)));
+    const heat = Math.max(0, Math.min(MAX_HEAT, bike.heat));
+    const heatPercent = Math.round(heat);
+    this.heatFill.style.width = `${heatPercent}%`;
+    this.heatMeter.setAttribute("aria-valuenow", String(heatPercent));
     const boosting = bike.boostRemaining > 0;
     const recharging = !boosting && bike.boostCooldown > 0;
-    if (bike.overheated) this.heatState.textContent = "REDLINE";
-    else if (boosting) this.heatState.textContent = "BOOSTING";
-    else if (recharging) this.heatState.textContent = "RECHARGE";
-    else this.heatState.textContent = bike.heat >= 65 ? "HOT" : "COOL";
-    this.heatState.classList.toggle("is-hot", bike.heat >= 65 && !bike.overheated);
-    this.heatState.classList.toggle("is-overheated", bike.overheated);
-    this.heatState.classList.toggle("is-boosting", boosting && !bike.overheated);
-    this.heatState.classList.toggle("is-recharging", recharging && !bike.overheated);
-    this.heatFill.classList.toggle("is-hot", bike.heat >= 65 && !bike.overheated);
-    this.heatFill.classList.toggle("is-overheated", bike.overheated);
+    const heatLevel = bike.overheated || heat >= HEAT_CRITICAL_THRESHOLD
+      ? "critical"
+      : heat >= HEAT_WARNING_THRESHOLD
+        ? "warning"
+        : "safe";
+    const activity = boosting ? "boosting" : recharging ? "recharging" : "";
+    this.heatState.textContent = heatLevel === "critical"
+      ? "CRITICAL"
+      : heatLevel === "warning"
+        ? "WARNING"
+        : activity === "boosting"
+          ? "BOOSTING"
+          : activity === "recharging"
+            ? "RECHARGE"
+            : "SAFE";
+    this.heatMeter.setAttribute(
+      "aria-valuetext",
+      `${heatLevel[0].toUpperCase()}${heatLevel.slice(1)}, ${heatPercent}% heat${activity ? `, ${activity}` : ""}.`,
+    );
+    for (const element of [this.heatState, this.heatFill]) {
+      element.classList.toggle("is-safe", heatLevel === "safe");
+      element.classList.toggle("is-warning", heatLevel === "warning");
+      element.classList.toggle("is-critical", heatLevel === "critical");
+    }
+    this.heatState.classList.toggle("is-boosting", activity === "boosting" && heatLevel === "safe");
+    this.heatState.classList.toggle("is-recharging", activity === "recharging" && heatLevel === "safe");
   }
 
   showInstructions() {

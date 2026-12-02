@@ -230,17 +230,20 @@ h1 span,
 
 .heat-state {
   min-width: 62px;
-  color: var(--green);
   font-family: var(--mono);
   font-size: 8px;
   text-align: right;
 }
 
-.heat-state.is-hot {
+.heat-state.is-safe {
+  color: var(--green);
+}
+
+.heat-state.is-warning {
   color: #f4c267;
 }
 
-.heat-state.is-overheated {
+.heat-state.is-critical {
   color: #ff756b;
 }
 
@@ -266,16 +269,40 @@ h1 span,
   height: 100%;
   display: block;
   border-radius: inherit;
+  transition: width 160ms linear, background-color 200ms ease, filter 200ms ease;
+}
+
+.heat-fill.is-safe {
   background: var(--green);
-  transition: width 120ms linear;
 }
 
-.heat-fill.is-hot {
+.heat-fill.is-warning {
   background: #f4c267;
+  filter: drop-shadow(0 0 3px rgba(244, 194, 103, 0.8));
 }
 
-.heat-fill.is-overheated {
+.heat-fill.is-critical {
   background: #ff756b;
+  animation: heat-critical-pulse 650ms ease-in-out infinite alternate;
+}
+
+@keyframes heat-critical-pulse {
+  from {
+    filter: brightness(0.82);
+  }
+  to {
+    filter: brightness(1.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heat-fill {
+    transition: none;
+  }
+
+  .heat-fill.is-critical {
+    animation: none;
+  }
 }
 
 .canvas-wrap {
