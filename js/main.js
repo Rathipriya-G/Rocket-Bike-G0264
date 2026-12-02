@@ -41,6 +41,7 @@ let accumulator = 0;
 let animationFrameId = 0;
 let gameTime = 0;
 let exhaustTimer = 0;
+let tutorialBoosted = false;
 
 function resizeCanvas() {
   const { width, height } = canvas.getBoundingClientRect();
@@ -62,7 +63,20 @@ function resetRide() {
   particles.clear();
   gameTime = 0;
   exhaustTimer = 0;
+  tutorialBoosted = false;
+  hud.setTrainingTip(trainingTipForBike());
   hud.update(bike, gameTime);
+}
+
+function trainingTipForBike() {
+  const firstHazard = level.obstacles[0];
+  const finishX = level.length - PLAYER_SCREEN_X;
+
+  if (bike.x >= finishX - 250) return "Finish flag ahead—reach it to complete Level 1.";
+  if (bike.x > firstHazard + 60) return "Rock cleared. Keep rolling to the finish flag.";
+  if (bike.x >= firstHazard - 320) return "Rock ahead—press Space to jump early.";
+  if (tutorialBoosted) return "Bursts add heat. Coast until the bar cools before the next launch.";
+  return "Tap W / ↑ for a short burst to accelerate. Space jumps the rock.";
 }
 
 function setGameState(nextState) {
@@ -194,6 +208,34 @@ function drawTrail(cameraX) {
     ctx.closePath();
     ctx.fill();
   });
+  drawFinishMarker(cameraX);
+}
+
+function drawFinishMarker(cameraX) {
+  const finishX = level.length - PLAYER_SCREEN_X - 80;
+  if (finishX < cameraX - 30 || finishX > cameraX + GAME_WIDTH + 30) return;
+
+  const ground = getGroundY(finishX);
+  ctx.save();
+  ctx.strokeStyle = "#f8edcc";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(finishX, ground);
+  ctx.lineTo(finishX, ground - 92);
+  ctx.stroke();
+
+  for (let row = 0; row < 4; row += 1) {
+    for (let column = 0; column < 5; column += 1) {
+      ctx.fillStyle = (row + column) % 2 === 0 ? "#f8edcc" : "#26392f";
+      ctx.fillRect(finishX + 2 + column * 8, ground - 90 + row * 8, 8, 8);
+    }
+  }
+
+  ctx.font = "bold 11px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#26392f";
+  ctx.fillText("FINISH", finishX + 22, ground - 96);
+  ctx.restore();
 }
 
 function update(delta) {
@@ -206,11 +248,13 @@ function update(delta) {
   if (result.boostActivated) {
     audio.boost();
     particles.emit(bike.x - 35, bike.y - 10, "#ffd76a", 7);
+    tutorialBoosted = true;
   }
   if (result.crashEvent) {
     particles.emit(result.hazardX, bike.y - 14, "#f1a05b", 24);
     audio.crash();
   }
+  hud.setTrainingTip(trainingTipForBike());
   hud.update(bike, gameTime);
 
   if (result.crashed) {

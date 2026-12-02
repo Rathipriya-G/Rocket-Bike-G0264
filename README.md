@@ -23,6 +23,7 @@ Then open the local URL printed by the server.
 - **P** or **Escape** — pause or resume
 - Gameplay keys do not scroll the page while riding; held inputs clear when the game loses focus or pauses.
 - The HUD awards 10 points per meter traveled and tracks active ride time; the timer pauses with the game.
+- Level 1 is a gentle training trail with one rock and a visible finish flag; on-trail tips teach bursting, cooling, jumping, and the finish objective.
 - Rocket bursts accelerate the bike up to the speed limit; it coasts with rolling friction between bursts, and braking slows it faster. The bike stays within the trail bounds and does not reverse.
 - Heat rises while a rocket burst is active and cools once thrust ends. At 100% the engine overheats and locks boost until heat falls to 32% or lower; the HUD and disabled boost control show the cooling state. The HUD bar transitions through safe, warning, and pulsing critical states.
 - Rock hazards end the ride on contact. Jump early enough to clear the rocks; a collision stops the bike and triggers one crash effect, and retrying resets the ride.

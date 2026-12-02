@@ -24,6 +24,8 @@ export class Hud {
     this.heatState = document.querySelector("#heatState");
     this.boostButton = document.querySelector("#boostButton");
     this.boostControlLabel = document.querySelector("#boostControlLabel");
+    this.trainingTip = document.querySelector("#trainingTip");
+    this.trainingTipText = document.querySelector("#trainingTipText");
     this.overlay = document.querySelector("#gameOverlay");
     this.startMenuPanel = document.querySelector("#startMenuPanel");
     this.instructionsPanel = document.querySelector("#instructionsPanel");
@@ -35,7 +37,11 @@ export class Hud {
     this.statusMenuLabel = document.querySelector("#statusMenuLabel");
     this.lastScore = -1;
     this.lastElapsedSeconds = -1;
-    setTextContent(this.currentLevel, level.name);
+    setTextContent(this.currentLevel, `${level.number} · ${level.name}`);
+  }
+
+  setTrainingTip(message) {
+    setTextContent(this.trainingTipText, message);
   }
 
   update(bike, elapsedMs = 0) {
@@ -124,6 +130,7 @@ export class Hud {
     this.startMenuPanel.hidden = state !== "menu";
     this.instructionsPanel.hidden = true;
     this.statusPanel.hidden = !panels;
+    this.trainingTip.hidden = state !== "playing";
     this.overlay.classList.toggle("is-hidden", state === "playing");
     if (!panels) return;
 

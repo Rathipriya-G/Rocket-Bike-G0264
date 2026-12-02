@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#101916">
     <meta name="description" content="Rocket Bike G0264: rocket-boost across the trail without overheating.">
-    <title>Rocket Bike G0264 — Trail Run</title>
+    <title>Rocket Bike G0264 — Level 1 Training</title>
     <link rel="stylesheet" href="css/style.css">
   </head>
   <body>
@@ -15,7 +15,7 @@
           <span class="wordmark-icon" aria-hidden="true">R</span>
           <span>ROCKET<span class="wordmark-light">BIKE</span></span>
         </a>
-        <p class="topbar-note">TRAIL RUN <span aria-hidden="true">/</span> RIDER 01</p>
+        <p class="topbar-note">LEVEL 1 <span aria-hidden="true">/</span> TRAINING</p>
         <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false">
           <span class="sound-indicator" aria-hidden="true"></span>
           SOUND <span data-sound-state>OFF</span>
@@ -25,10 +25,10 @@
       <section class="game-panel" aria-label="Rocket Bike game">
         <div class="game-heading">
           <div>
-            <p class="eyebrow"><span class="live-dot"></span> FIELD TEST 001</p>
+            <p class="eyebrow"><span class="live-dot"></span> LEVEL 1 / FIELD TEST</p>
             <h1>Rocket Bike <span>G0264</span></h1>
           </div>
-          <p class="game-subtitle">Rocket-boost the trail. Keep the engine cool.</p>
+          <p class="game-subtitle">Learn the bursts. Clear the rock. Reach the finish.</p>
         </div>
 
         <div class="hud" role="group" aria-label="Ride statistics">
@@ -63,16 +63,20 @@
           <canvas id="gameCanvas" width="960" height="540" aria-label="Ride the bike over the trail">
             Your browser does not support HTML Canvas.
           </canvas>
+          <aside class="training-tip" id="trainingTip" aria-live="polite" hidden>
+            <span class="training-tip-label">LEVEL 1 / FIELD TIP</span>
+            <p id="trainingTipText"></p>
+          </aside>
           <div class="game-overlay" id="gameOverlay">
             <section class="menu-panel" id="startMenuPanel" aria-labelledby="menuTitle">
               <div class="menu-title-row">
                 <div>
-                  <p class="menu-kicker">FIELD TEST / G0264</p>
+                  <p class="menu-kicker">LEVEL 1 / TRAINING</p>
                   <h2 id="menuTitle">Rocket Bike <span>G0264</span></h2>
                 </div>
-                <p class="difficulty-badge"><span>DIFFICULTY</span><strong>HARD</strong></p>
+                <p class="difficulty-badge"><span>MODE</span><strong>TRAINING</strong></p>
               </div>
-              <p class="menu-objective"><span>MISSION</span> Rocket-boost across the trail without overheating. Ease off to cool down before the engine locks up.</p>
+              <p class="menu-objective"><span>MISSION</span> Use short bursts to cross the gentle trail. Let heat cool, jump the rock, and ride to the finish flag.</p>
               <div class="menu-actions">
                 <button class="start-button" id="playButton" type="button">
                   <span>PLAY</span><span aria-hidden="true">↗</span>
@@ -85,21 +89,21 @@
             </section>
 
             <section class="menu-panel instructions-panel" id="instructionsPanel" aria-labelledby="instructionsTitle" hidden>
-              <p class="menu-kicker">RIDE GUIDE / HARD MODE</p>
+              <p class="menu-kicker">LEVEL 1 / QUICK GUIDE</p>
               <h2 id="instructionsTitle">Know your <span>machine.</span></h2>
               <div class="instruction-grid">
                 <div class="instruction-block">
                   <span class="instruction-label">CONTROLS</span>
-                  <p><kbd>W</kbd> / <kbd>↑</kbd><span>Rocket burst</span></p>
+                  <p><kbd>W</kbd> / <kbd>↑</kbd><span>Short burst / move</span></p>
                   <p><kbd>S</kbd> / <kbd>↓</kbd><span>Brake</span></p>
                   <p><kbd>A / ←</kbd><span>Lean back in air</span></p>
                   <p><kbd>D / →</kbd><span>Lean forward in air</span></p>
-                  <p><kbd>SPACE</kbd><span>Jump</span></p>
+                  <p><kbd>SPACE</kbd><span>Jump the rock</span></p>
                   <p><span class="touch-label">TOUCH</span><span>Tap boost; hold brake</span></p>
                 </div>
                 <div class="instruction-block instruction-objective">
-                  <span class="instruction-label">MANAGE ENGINE HEAT</span>
-                  <p>Tap W or Up for a short rocket burst. Wait for recharge between launches; heat builds during thrust, so ease off before the engine hits redline.</p>
+                  <span class="instruction-label">TRAINING OBJECTIVE</span>
+                  <p>Tap W / Up for a short burst, then coast while heat cools. Jump early with Space to clear the rock and reach the finish flag.</p>
                 </div>
               </div>
               <button class="menu-button back-button" id="backToMenuButton" type="button">← BACK TO MENU</button>
@@ -119,7 +123,7 @@
               </div>
             </section>
           </div>
-          <div class="canvas-corner canvas-corner-left" aria-hidden="true">RB-G0264 <span>·</span> HARD MODE</div>
+          <div class="canvas-corner canvas-corner-left" aria-hidden="true">RB-G0264 <span>·</span> LEVEL 1</div>
           <div class="canvas-corner canvas-corner-right" aria-hidden="true">USE <kbd>W</kbd> OR <kbd>↑</kbd> TO BOOST</div>
         </div>
 
@@ -138,7 +142,7 @@
               <span class="control-key">P</span><span>PAUSE</span>
             </button>
           </div>
-          <p class="control-tip">TIP <span>Cool the engine between boosts to stay in the race.</span></p>
+          <p class="control-tip">TIP <span>Tap W / ↑ to move; Space clears the rock.</span></p>
         </div>
       </section>
 
