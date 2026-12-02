@@ -92,7 +92,7 @@ export class Hud {
       paused: ["PAUSED", "Take a <span>breather.</span>", "The ride is on hold. Resume when you are ready.", "RESUME RIDE", "MAIN MENU"],
       levelComplete: ["LEVEL COMPLETE", "Trail <span>cleared.</span>", "One more step to see your final result.", "VIEW RESULTS", "MAIN MENU"],
       win: ["YOU WIN", "Trail <span>conquered.</span>", "You made it through Rocket Bike G0264.", "RIDE AGAIN", "MAIN MENU"],
-      lose: ["RIDE OVER", "Cool down and <span>go again.</span>", "Boost heat locks out thrust at the redline. Ease off sooner and keep the engine in the green.", "TRY AGAIN", "MAIN MENU"],
+      lose: ["RIDE OVER", "The trail <span>got you.</span>", "A rock hazard ended the ride. Jump earlier to clear it, then try again.", "TRY AGAIN", "MAIN MENU"],
     }[state];
 
     this.startMenuPanel.hidden = state !== "menu";

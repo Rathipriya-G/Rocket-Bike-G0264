@@ -1,4 +1,4 @@
-import { groundY, level, obstacleAt, PLAYER_SCREEN_X } from "./levels.js";
+import { groundY, level, PLAYER_SCREEN_X } from "./levels.js";
 
 const REFERENCE_FRAME_MS = 1000 / 60;
 const BRAKE_DECELERATION = 0.16;
@@ -14,9 +14,14 @@ export const MAX_HEAT = 100;
 export const HEAT_WARNING_THRESHOLD = 65;
 export const HEAT_CRITICAL_THRESHOLD = 85;
 export const HEAT_RECOVERY_THRESHOLD = 32;
+const BIKE_COLLISION_HALF_WIDTH = 38;
+const BIKE_COLLISION_TOP = 58;
+const BIKE_COLLISION_BOTTOM = 13;
+const ROCK_HAZARD_HALF_WIDTH = 19;
+const ROCK_HAZARD_HEIGHT = 24;
 
 export function updateBike(bike, input, delta) {
-  if (bike.crashed) return { crashed: true };
+  if (bike.crashed) return { crashed: true, crashEvent: false, boostActivated: false };
 
   let remaining = Math.max(0, delta);
   let result = { landed: false, boostActivated: false };
@@ -39,6 +44,7 @@ export function updateBike(bike, input, delta) {
 function updateBikeStep(bike, input, step) {
   const wasGrounded = bike.grounded;
   const jumpGround = groundY(bike.x) - 13;
+  const previousX = bike.x;
 
   if (input.jump) bike.jumpBuffer = 10;
   else bike.jumpBuffer = Math.max(0, bike.jumpBuffer - step);
@@ -103,15 +109,35 @@ function updateBikeStep(bike, input, step) {
   const angleResponse = 1 - Math.pow(1 - 0.12, step);
   bike.angle += (targetAngle - bike.angle) * angleResponse;
 
-  const obstacle = obstacleAt(bike.x + 20, 13);
-  if (obstacle && bike.y > groundY(obstacle) - 48) {
+  const collision = findRockCollision(previousX, bike.x, bike.y);
+  if (collision !== undefined) {
     bike.crashed = true;
     bike.velocityX = 0;
-    return { crashed: true, boostActivated };
+    bike.velocityY = 0;
+    bike.boostRemaining = 0;
+    return { crashed: true, crashEvent: true, hazardX: collision, boostActivated };
   }
 
   if (bike.x >= finishX) return { finished: true, boostActivated };
   return { landed: !wasGrounded && bike.grounded, boostActivated };
+}
+
+function findRockCollision(previousX, currentX, bikeY) {
+  const bikeLeft = Math.min(previousX, currentX) - BIKE_COLLISION_HALF_WIDTH;
+  const bikeRight = Math.max(previousX, currentX) + BIKE_COLLISION_HALF_WIDTH;
+  const bikeTop = bikeY - BIKE_COLLISION_TOP;
+  const bikeBottom = bikeY + BIKE_COLLISION_BOTTOM;
+
+  return level.obstacles.find((rockX) => {
+    const rockLeft = rockX - ROCK_HAZARD_HALF_WIDTH;
+    const rockRight = rockX + ROCK_HAZARD_HALF_WIDTH;
+    const rockTop = groundY(rockX) - ROCK_HAZARD_HEIGHT;
+    const rockBottom = groundY(rockX);
+    return bikeRight >= rockLeft
+      && bikeLeft <= rockRight
+      && bikeBottom >= rockTop
+      && bikeTop <= rockBottom;
+  });
 }
 
 export function getGroundY(x) {

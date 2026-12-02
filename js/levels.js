@@ -13,7 +13,3 @@ export function groundY(x) {
     + Math.sin(x * 0.015 + 1.2) * 15
     + Math.sin(x * 0.0025) * 28;
 }
-
-export function obstacleAt(x, radius) {
-  return level.obstacles.find((obstacleX) => Math.abs(obstacleX - x) < radius);
-}

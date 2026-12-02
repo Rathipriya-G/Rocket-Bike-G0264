@@ -207,11 +207,13 @@ function update(delta) {
     audio.boost();
     particles.emit(bike.x - 35, bike.y - 10, "#ffd76a", 7);
   }
+  if (result.crashEvent) {
+    particles.emit(result.hazardX, bike.y - 14, "#f1a05b", 24);
+    audio.crash();
+  }
   hud.update(bike);
 
   if (result.crashed) {
-    particles.emit(bike.x, bike.y - 14, "#f1a05b", 24);
-    audio.crash();
     setGameState(GAME_STATES.LOSE);
   } else if (result.finished) {
     setGameState(GAME_STATES.LEVEL_COMPLETE);
