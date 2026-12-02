@@ -142,20 +142,21 @@ function togglePause() {
 }
 
 function drawBackground(cameraX) {
+  const palette = level.palette;
   const sky = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT);
-  sky.addColorStop(0, "#bfd3a4");
-  sky.addColorStop(0.72, "#e5d6a5");
-  sky.addColorStop(1, "#e9c888");
+  sky.addColorStop(0, palette.skyTop);
+  sky.addColorStop(0.72, palette.skyMiddle);
+  sky.addColorStop(1, palette.skyBottom);
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
-  ctx.fillStyle = "rgba(255, 246, 202, 0.55)";
+  ctx.fillStyle = palette.sun;
   ctx.beginPath();
   ctx.arc(760, 104, 39, 0, Math.PI * 2);
   ctx.fill();
 
-  drawRidge(cameraX, 0.16, 312, "#a9bf91", 52, 0.008);
-  drawRidge(cameraX, 0.32, 352, "#809a74", 36, 0.012);
+  drawRidge(cameraX, 0.16, 312, palette.farRidge, 52, 0.008);
+  drawRidge(cameraX, 0.32, 352, palette.nearRidge, 36, 0.012);
 
   ctx.strokeStyle = "rgba(52, 82, 57, 0.11)";
   ctx.lineWidth = 1;
@@ -191,7 +192,7 @@ function drawTrail(cameraX) {
   }
   ctx.lineTo(cameraX + GAME_WIDTH, GAME_HEIGHT);
   ctx.closePath();
-  ctx.fillStyle = "#526b48";
+  ctx.fillStyle = level.palette.trail;
   ctx.fill();
 
   ctx.beginPath();
@@ -200,11 +201,11 @@ function drawTrail(cameraX) {
     if (worldX === firstWorldX) ctx.moveTo(worldX, y);
     else ctx.lineTo(worldX, y);
   }
-  ctx.strokeStyle = "#304d38";
+  ctx.strokeStyle = level.palette.trailEdge;
   ctx.lineWidth = 5;
   ctx.stroke();
 
-  ctx.fillStyle = "rgba(222, 222, 156, 0.4)";
+  ctx.fillStyle = level.palette.trailMark;
   for (let worldX = Math.floor(cameraX / 130) * 130; worldX < cameraX + GAME_WIDTH; worldX += 130) {
     const ground = getGroundY(worldX);
     ctx.beginPath();
@@ -216,7 +217,7 @@ function drawTrail(cameraX) {
     if (worldX < cameraX - 40 || worldX > cameraX + GAME_WIDTH + 40) return;
     const x = worldX;
     const y = getGroundY(worldX);
-    ctx.fillStyle = "#4a5143";
+    ctx.fillStyle = level.palette.rock;
     ctx.beginPath();
     ctx.moveTo(x - 15, y);
     ctx.lineTo(x - 9, y - 19);
@@ -225,7 +226,7 @@ function drawTrail(cameraX) {
     ctx.lineTo(x + 19, y);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = "rgba(234, 224, 172, 0.47)";
+    ctx.fillStyle = level.palette.rockHighlight;
     ctx.beginPath();
     ctx.moveTo(x - 8, y - 17);
     ctx.lineTo(x + 2, y - 22);
