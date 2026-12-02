@@ -113,6 +113,16 @@
             <section class="game-over-panel" id="statusPanel" aria-live="polite" hidden>
               <p class="menu-kicker" id="statusKicker"></p>
               <h2 id="statusTitle"></h2>
+              <dl class="status-summary" id="statusSummary" hidden>
+                <div class="status-stat">
+                  <dt>FINAL LEVEL SCORE</dt>
+                  <dd id="statusScore">0</dd>
+                </div>
+                <div class="status-stat">
+                  <dt>RIDE TIME</dt>
+                  <dd id="statusTime">00:00</dd>
+                </div>
+              </dl>
               <p class="status-copy" id="statusCopy"></p>
               <div class="status-actions">
                 <button class="start-button" id="statusPrimaryButton" type="button">

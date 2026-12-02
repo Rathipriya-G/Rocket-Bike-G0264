@@ -33,6 +33,7 @@ Then open the local URL printed by the server.
 - Rocket bursts accelerate the bike up to the speed limit; it coasts with rolling friction between bursts, and braking slows it faster. The bike stays within the trail bounds and does not reverse.
 - Heat rises while a rocket burst is active and cools once thrust ends. At 100% the engine overheats and locks boost until heat falls to 32% or lower; the HUD and disabled boost control show the cooling state. The HUD bar transitions through safe, warning, and pulsing critical states.
 - Rock hazards end the ride on contact. Jump early enough to clear the rocks; a collision stops the bike and triggers one crash effect, and retrying resets the ride.
+- Finish and failure screens explain the outcome and show the final level score and active ride time. Retry starts the current level again; completing the campaign offers a fresh ride or return to the menu.
 
 Movement runs on fixed 60 Hz updates, with physics substeps for longer time steps to keep acceleration and braking consistent across display frame rates.
 

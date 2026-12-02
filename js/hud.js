@@ -47,6 +47,9 @@ export class Hud {
     this.statusPanel = document.querySelector("#statusPanel");
     this.statusKicker = document.querySelector("#statusKicker");
     this.statusTitle = document.querySelector("#statusTitle");
+    this.statusSummary = document.querySelector("#statusSummary");
+    this.statusScore = document.querySelector("#statusScore");
+    this.statusTime = document.querySelector("#statusTime");
     this.statusCopy = document.querySelector("#statusCopy");
     this.statusPrimaryLabel = document.querySelector("#statusPrimaryLabel");
     this.statusMenuLabel = document.querySelector("#statusMenuLabel");
@@ -186,41 +189,63 @@ export class Hud {
   }
 
   showState(state, completion = null, failureReason = null) {
-    const panels = state === "lose" && failureReason === "timeout"
-      ? [
-        "TIME EXPIRED",
-        "Clock <span>ran out.</span>",
-        "The Level 2 countdown reached zero before the finish. Time your bursts, manage heat, and try again.",
-        "TRY AGAIN",
+    const panels = {
+      paused: [
+        "PAUSED",
+        "Take a <span>breather.</span>",
+        "The ride is on hold. Resume when you are ready.",
+        "RESUME RIDE",
         "MAIN MENU",
-      ]
-      : {
-        paused: ["PAUSED", "Take a <span>breather.</span>", "The ride is on hold. Resume when you are ready.", "RESUME RIDE", "MAIN MENU"],
-        levelComplete: ["LEVEL 1 COMPLETE", "Training <span>cleared.</span>", "", "CONTINUE TO LEVEL 2", "MAIN MENU"],
-        win: ["CAMPAIGN COMPLETE", "Trail <span>conquered.</span>", "", "RIDE AGAIN", "MAIN MENU"],
-        lose: ["RIDE OVER", "The trail <span>got you.</span>", "A rock hazard ended the ride. Jump earlier to clear it, then try again.", "TRY AGAIN", "MAIN MENU"],
-      }[state];
+      ],
+      levelComplete: [
+        "LEVEL 1 COMPLETE",
+        "Training <span>cleared.</span>",
+        "Training complete. Continue to Level 2 or restart this course below.",
+        "CONTINUE TO LEVEL 2",
+        "MAIN MENU",
+      ],
+      win: [
+        "CAMPAIGN COMPLETE",
+        "Trail <span>conquered.</span>",
+        "Both trails cleared. Final score is for Level 2; Ride Again starts a fresh campaign.",
+        "RIDE AGAIN",
+        "MAIN MENU",
+      ],
+      lose: failureReason === "timeout"
+        ? [
+          "TIME EXPIRED",
+          "Clock <span>ran out.</span>",
+          "Level 2's 30-second timer expired before the finish. Pace your bursts and cross the lift gate while it is open.",
+          "TRY AGAIN",
+          "MAIN MENU",
+        ]
+        : [
+          "RIDE OVER",
+          "Rock <span>impact.</span>",
+          `A rock stopped Level ${completion?.levelNumber ?? level.number}. Jump earlier with Space to clear hazards, then try again.`,
+          "TRY AGAIN",
+          "MAIN MENU",
+        ],
+    }[state];
 
     this.startMenuPanel.hidden = state !== "menu";
     this.instructionsPanel.hidden = true;
     this.statusPanel.hidden = !panels;
+    this.statusSummary.hidden = !completion;
+    this.statusPanel.classList.toggle("is-win", state === "win");
+    this.statusPanel.classList.toggle("is-level-complete", state === "levelComplete");
+    this.statusPanel.classList.toggle("is-lose", state === "lose");
     this.trainingTip.hidden = state !== "playing";
     this.overlay.classList.toggle("is-hidden", state === "playing");
     if (!panels) return;
 
     this.statusKicker.textContent = panels[0];
     this.statusTitle.innerHTML = panels[1];
-    if (completion && (state === "levelComplete" || state === "win")) {
-      const score = scoreFormatter.format(completion.score);
-      const elapsed = this.formatElapsedTime(completion.elapsedMs);
-      const ending = state === "levelComplete"
-        ? "Continue when you are ready."
-        : "Campaign complete.";
-      this.statusCopy.textContent =
-        `Level ${completion.levelNumber} · Score ${score} · Time ${elapsed}. ${ending}`;
-    } else {
-      this.statusCopy.textContent = panels[2];
+    if (completion) {
+      this.statusScore.textContent = scoreFormatter.format(completion.score);
+      this.statusTime.textContent = this.formatElapsedTime(completion.elapsedMs);
     }
+    this.statusCopy.textContent = panels[2];
     this.statusPrimaryLabel.textContent = panels[3];
     this.statusMenuLabel.textContent = panels[4];
   }

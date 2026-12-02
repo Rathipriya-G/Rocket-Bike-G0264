@@ -85,6 +85,14 @@ function resetRide() {
   hud.resetRide(bike);
 }
 
+function getRideSummary() {
+  return {
+    levelNumber: level.number,
+    score: hud.getScore(bike),
+    elapsedMs: gameTime,
+  };
+}
+
 function trainingTipForBike() {
   const finishX = level.finishX;
   const nextHazard = level.obstacles.find((worldX) => worldX > bike.x);
@@ -352,17 +360,13 @@ function update(delta) {
   hud.update(bike, gameTime);
 
   if (result.crashed) {
-    setGameState(GAME_STATES.LOSE);
+    setGameState(GAME_STATES.LOSE, getRideSummary(), "collision");
   } else if (result.finished) {
     audio.levelComplete();
-    const completion = {
-      levelNumber: level.number,
-      score: hud.getScore(bike),
-      elapsedMs: gameTime,
-    };
+    const completion = getRideSummary();
     setGameState(getNextLevel() ? GAME_STATES.LEVEL_COMPLETE : GAME_STATES.WIN, completion);
   } else if (level.timeLimitMs && gameTime >= level.timeLimitMs) {
-    setGameState(GAME_STATES.LOSE, null, "timeout");
+    setGameState(GAME_STATES.LOSE, getRideSummary(), "timeout");
   }
 
   if (
