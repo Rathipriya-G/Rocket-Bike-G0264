@@ -52,6 +52,7 @@ let accumulator = 0;
 let animationFrameId = 0;
 let gameTime = 0;
 let exhaustTimer = 0;
+let boostTrailTimer = 0;
 let tutorialBoosted = false;
 
 function resizeCanvas() {
@@ -74,6 +75,7 @@ function resetRide() {
   particles.clear();
   gameTime = 0;
   exhaustTimer = 0;
+  boostTrailTimer = 0;
   tutorialBoosted = false;
   hud.setTrainingTip(trainingTipForBike());
   hud.resetRide(bike);
@@ -325,11 +327,11 @@ function update(delta) {
   const result = updateBike(bike, frameInput, delta, gameTime - delta);
   if (result.boostActivated) {
     audio.boost();
-    particles.emit(bike.x - 35, bike.y - 10, "#ffd76a", 7);
+    particles.emitBoost(bike.x - 35, bike.y - 10);
     tutorialBoosted = true;
   }
   if (result.crashEvent) {
-    particles.emit(result.hazardX, bike.y - 14, "#f1a05b", 24);
+    particles.emitImpact(result.hazardX, bike.y - 14);
     audio.crash();
   }
   hud.setTrainingTip(trainingTipForBike());
@@ -348,9 +350,16 @@ function update(delta) {
     setGameState(GAME_STATES.LOSE, null, "timeout");
   }
 
-  if (gameState === GAME_STATES.PLAYING && bike.velocityX > 2 && gameTime - exhaustTimer > 90) {
+  if (
+    gameState === GAME_STATES.PLAYING
+    && bike.boostRemaining > 0
+    && gameTime - boostTrailTimer >= 45
+  ) {
+    boostTrailTimer = gameTime;
+    particles.emitTrail(bike.x - 38, bike.y - 10);
+  } else if (gameState === GAME_STATES.PLAYING && bike.velocityX > 2 && gameTime - exhaustTimer > 90) {
     exhaustTimer = gameTime;
-    particles.emit(bike.x - 40, bike.y - 8, "#f4c267", 2);
+    particles.emitExhaust(bike.x - 40, bike.y - 8);
   }
 }
 

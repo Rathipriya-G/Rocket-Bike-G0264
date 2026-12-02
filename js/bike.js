@@ -65,8 +65,9 @@ export function drawBike(ctx, bike, time) {
     ? Math.sin(time * 0.012) * 0.8
     : 0;
   const flameLength = bike.boostRemaining > 0
-    ? 14 + (Math.sin(time * 0.06) + 1) * 4 + bike.velocityX * 0.2
+    ? 19 + (Math.sin(time * 0.06) + 1) * 5 + bike.velocityX * 0.25
     : 0;
+  const nozzleX = rear - 16;
 
   ctx.save();
   ctx.translate(bike.x, bike.y);
@@ -75,27 +76,42 @@ export function drawBike(ctx, bike, time) {
   ctx.translate(0, -2.6);
 
   if (flameLength > 0) {
+    const flamePulse = 0.88 + (Math.sin(time * 0.075) + 1) * 0.08;
+    const outerFlame = ctx.createLinearGradient(nozzleX, -10, nozzleX - flameLength, -10);
+    outerFlame.addColorStop(0, "#fff4d2");
+    outerFlame.addColorStop(0.28, "#ffd76a");
+    outerFlame.addColorStop(0.72, "#f06b3d");
+    outerFlame.addColorStop(1, "rgba(240, 107, 61, 0)");
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = flamePulse;
+    ctx.shadowColor = "#ff9a4a";
+    ctx.shadowBlur = 9;
     ctx.beginPath();
-    ctx.moveTo(rear - 7, -7);
-    ctx.lineTo(rear - flameLength - 7, -10);
-    ctx.lineTo(rear - 7, -15);
+    ctx.moveTo(nozzleX, -7);
+    ctx.quadraticCurveTo(nozzleX - flameLength * 0.62, -5, nozzleX - flameLength, -10);
+    ctx.quadraticCurveTo(nozzleX - flameLength * 0.62, -15, nozzleX, -15);
     ctx.closePath();
-    ctx.fillStyle = "#f06b3d";
+    ctx.fillStyle = outerFlame;
     ctx.fill();
+
+    ctx.shadowBlur = 0;
     ctx.beginPath();
-    ctx.moveTo(rear - 7, -9);
-    ctx.lineTo(rear - flameLength * 0.68 - 7, -10);
-    ctx.lineTo(rear - 7, -13);
+    ctx.moveTo(nozzleX, -9);
+    ctx.quadraticCurveTo(nozzleX - flameLength * 0.52, -8, nozzleX - flameLength * 0.72, -10);
+    ctx.quadraticCurveTo(nozzleX - flameLength * 0.52, -12, nozzleX, -13);
     ctx.closePath();
     ctx.fillStyle = "#ffd76a";
     ctx.fill();
     ctx.beginPath();
-    ctx.moveTo(rear - 7, -10);
-    ctx.lineTo(rear - flameLength * 0.32 - 7, -10);
-    ctx.lineTo(rear - 7, -12);
+    ctx.moveTo(nozzleX, -10);
+    ctx.quadraticCurveTo(nozzleX - flameLength * 0.3, -9, nozzleX - flameLength * 0.42, -10);
+    ctx.quadraticCurveTo(nozzleX - flameLength * 0.3, -11, nozzleX, -12);
     ctx.closePath();
     ctx.fillStyle = "#fff4d2";
     ctx.fill();
+    ctx.restore();
   }
 
   drawWheel(ctx, rear, wheelSpin);
