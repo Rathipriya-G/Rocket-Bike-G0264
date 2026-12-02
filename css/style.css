@@ -685,6 +685,18 @@ kbd {
   color: var(--green);
 }
 
+.control-button-boost.is-overheated {
+  border-color: rgba(255, 117, 107, 0.55);
+  background: rgba(255, 117, 107, 0.1);
+  color: #ff756b;
+  opacity: 0.78;
+}
+
+.control-button-boost.is-overheated .control-key {
+  border-color: rgba(255, 117, 107, 0.4);
+  color: #ff9a91;
+}
+
 .control-key {
   min-width: 23px;
   padding: 4px 5px;

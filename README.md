@@ -23,7 +23,7 @@ Then open the local URL printed by the server.
 - **P** or **Escape** — pause or resume
 - Gameplay keys do not scroll the page while riding; held inputs clear when the game loses focus or pauses.
 - Rocket bursts accelerate the bike up to the speed limit; it coasts with rolling friction between bursts, and braking slows it faster. The bike stays within the trail bounds and does not reverse.
-- Heat rises while a rocket burst is active and cools once thrust ends. The HUD bar transitions through safe, warning, and pulsing critical states; avoid the redline and let the engine cool before boosting again.
+- Heat rises while a rocket burst is active and cools once thrust ends. At 100% the engine overheats and locks boost until heat falls to 32% or lower; the HUD and disabled boost control show the cooling state. The HUD bar transitions through safe, warning, and pulsing critical states.
 
 Movement runs on fixed 60 Hz updates, with physics substeps for longer time steps to keep acceleration and braking consistent across display frame rates.
 

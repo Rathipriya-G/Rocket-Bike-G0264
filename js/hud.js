@@ -1,5 +1,6 @@
 import {
   HEAT_CRITICAL_THRESHOLD,
+  HEAT_RECOVERY_THRESHOLD,
   HEAT_WARNING_THRESHOLD,
   MAX_HEAT,
 } from "./physics.js";
@@ -11,6 +12,8 @@ export class Hud {
     this.heatFill = document.querySelector("#heatFill");
     this.heatMeter = document.querySelector("#heatMeter");
     this.heatState = document.querySelector("#heatState");
+    this.boostButton = document.querySelector("#boostButton");
+    this.boostControlLabel = document.querySelector("#boostControlLabel");
     this.overlay = document.querySelector("#gameOverlay");
     this.startMenuPanel = document.querySelector("#startMenuPanel");
     this.instructionsPanel = document.querySelector("#instructionsPanel");
@@ -37,19 +40,30 @@ export class Hud {
         ? "warning"
         : "safe";
     const activity = boosting ? "boosting" : recharging ? "recharging" : "";
-    this.heatState.textContent = heatLevel === "critical"
-      ? "CRITICAL"
-      : heatLevel === "warning"
-        ? "WARNING"
-        : activity === "boosting"
-          ? "BOOSTING"
-          : activity === "recharging"
-            ? "RECHARGE"
-            : "SAFE";
+    this.heatState.textContent = bike.overheated
+      ? "OVERHEATED"
+      : heatLevel === "critical"
+        ? "CRITICAL"
+        : heatLevel === "warning"
+          ? "WARNING"
+          : activity === "boosting"
+            ? "BOOSTING"
+            : activity === "recharging"
+              ? "RECHARGE"
+              : "SAFE";
     this.heatMeter.setAttribute(
       "aria-valuetext",
-      `${heatLevel[0].toUpperCase()}${heatLevel.slice(1)}, ${heatPercent}% heat${activity ? `, ${activity}` : ""}.`,
+      bike.overheated
+        ? `Overheated, ${heatPercent}% heat. Boost locked until heat reaches ${HEAT_RECOVERY_THRESHOLD}% or lower.`
+        : `${heatLevel[0].toUpperCase()}${heatLevel.slice(1)}, ${heatPercent}% heat${activity ? `, ${activity}` : ""}.`,
     );
+    this.boostButton.disabled = bike.overheated;
+    this.boostButton.classList.toggle("is-overheated", bike.overheated);
+    this.boostButton.setAttribute(
+      "aria-label",
+      bike.overheated ? "Rocket boost locked while engine cools" : "Rocket boost",
+    );
+    this.boostControlLabel.textContent = bike.overheated ? "COOLING" : "BOOST";
     for (const element of [this.heatState, this.heatFill]) {
       element.classList.toggle("is-safe", heatLevel === "safe");
       element.classList.toggle("is-warning", heatLevel === "warning");

@@ -10,10 +10,10 @@ const BOOST_ACCELERATION = 0.28;
 const BOOST_IMPULSE = 1.4;
 const BOOST_HEAT_PER_FRAME = 1.6;
 const HEAT_COOLING_PER_FRAME = 0.65;
-const HEAT_RECOVERY_THRESHOLD = 32;
 export const MAX_HEAT = 100;
 export const HEAT_WARNING_THRESHOLD = 65;
 export const HEAT_CRITICAL_THRESHOLD = 85;
+export const HEAT_RECOVERY_THRESHOLD = 32;
 
 export function updateBike(bike, input, delta) {
   if (bike.crashed) return { crashed: true };
@@ -49,6 +49,12 @@ function updateBikeStep(bike, input, step) {
     bike.jumpBuffer = 0;
   }
 
+  const recoveringFromOverheat = bike.overheated;
+  if (recoveringFromOverheat) {
+    bike.heat = Math.max(0, bike.heat - HEAT_COOLING_PER_FRAME * step);
+    if (bike.heat <= HEAT_RECOVERY_THRESHOLD) bike.overheated = false;
+  }
+
   let boostActivated = false;
   if (input.boost && bike.boostCooldown <= 0 && !bike.overheated) {
     bike.boostRemaining = BOOST_BURST_MS;
@@ -64,9 +70,8 @@ function updateBikeStep(bike, input, step) {
       bike.overheated = true;
       bike.boostRemaining = 0;
     }
-  } else {
+  } else if (!recoveringFromOverheat) {
     bike.heat = Math.max(0, bike.heat - HEAT_COOLING_PER_FRAME * step);
-    if (bike.overheated && bike.heat <= HEAT_RECOVERY_THRESHOLD) bike.overheated = false;
   }
   bike.boostRemaining = Math.max(0, bike.boostRemaining - step * REFERENCE_FRAME_MS);
   bike.boostCooldown = Math.max(0, bike.boostCooldown - step * REFERENCE_FRAME_MS);

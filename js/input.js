@@ -97,8 +97,10 @@ export class Input {
 
   updateButtons() {
     Object.entries(this.controls).forEach(([action, button]) => {
-      const active = this.pointerActions.has(action)
-        || [...this.keys].some((code) => keyMap[code] === action);
+      const active = !button.disabled && (
+        this.pointerActions.has(action)
+        || [...this.keys].some((code) => keyMap[code] === action)
+      );
       button.classList.toggle("is-pressed", active);
     });
   }
