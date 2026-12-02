@@ -324,7 +324,9 @@ function update(delta) {
   gameTime += delta;
   const frameInput = input.read();
   if (frameInput.jump) audio.jump();
+  const wasOverheated = bike.overheated;
   const result = updateBike(bike, frameInput, delta, gameTime - delta);
+  if (!wasOverheated && bike.overheated) audio.overheat();
   if (result.boostActivated) {
     audio.boost();
     particles.emitBoost(bike.x - 35, bike.y - 10);
@@ -340,6 +342,7 @@ function update(delta) {
   if (result.crashed) {
     setGameState(GAME_STATES.LOSE);
   } else if (result.finished) {
+    audio.levelComplete();
     const completion = {
       levelNumber: level.number,
       score: hud.getScore(bike),
@@ -439,13 +442,23 @@ const soundButtons = [
 ];
 
 function setSoundEnabled(enabled) {
+  const soundEnabled = audio.setEnabled(enabled);
   soundButtons.forEach((button) => {
-    button.setAttribute("aria-pressed", String(enabled));
-    button.querySelector("[data-sound-state]").textContent = enabled ? "ON" : "OFF";
+    button.setAttribute("aria-pressed", String(soundEnabled));
+    button.querySelector("[data-sound-state]").textContent = soundEnabled ? "ON" : "OFF";
+    button.setAttribute(
+      "aria-label",
+      soundEnabled
+        ? "Mute sound effects"
+        : audio.available
+          ? "Enable sound effects"
+          : "Sound effects unavailable",
+    );
   });
-  audio.setEnabled(enabled);
 }
 
+audio.onUnavailable = () => setSoundEnabled(false);
+setSoundEnabled(false);
 soundButtons.forEach((button) => {
   button.addEventListener("click", () => {
     setSoundEnabled(button.getAttribute("aria-pressed") !== "true");

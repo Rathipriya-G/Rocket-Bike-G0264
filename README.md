@@ -34,7 +34,7 @@ Then open the local URL printed by the server.
 
 Movement runs on fixed 60 Hz updates, with physics substeps for longer time steps to keep acceleration and braking consistent across display frame rates.
 
-The on-screen controls also work with mouse, touch, and other pointer input. Sound effects are synthesized in the browser and can be toggled from the menu or header.
+The on-screen controls also work with mouse, touch, and other pointer input. Original sound effects for boost, overheating, collisions, and level completion are synthesized in the browser and can be toggled from the menu or header. Sound is optional; the game remains playable when Web Audio is unavailable.
 
 The ride moves through menu, playing, paused, level-complete, win, and lose states. Each completed level shows its score and active ride time; **Continue to Level 2** starts the next course, and completing Level 2 ends the campaign.
 
