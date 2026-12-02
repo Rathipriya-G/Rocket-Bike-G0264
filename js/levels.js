@@ -47,6 +47,20 @@ export const levels = [
       rockHighlight: "rgba(219, 232, 215, 0.46)",
     },
     obstacles: [800, 1450, 2100, 2750, 3400, 4050],
+    barriers: [
+      {
+        id: "ridge-lift-gate",
+        x: 3150,
+        periodMs: 6500,
+        openDurationMs: 4000,
+        transitionMs: 500,
+        width: 20,
+        height: 185,
+        liftDistance: 205,
+        clearanceX: 75,
+        passableLift: 0.4,
+      },
+    ],
   },
 ];
 
@@ -61,6 +75,18 @@ export function selectLevel(number) {
 
 export function getNextLevel() {
   return levels[levels.indexOf(level) + 1];
+}
+
+export function getBarrierLift(barrier, elapsedMs) {
+  const phase = Math.max(0, elapsedMs) % barrier.periodMs;
+  const closeStart = barrier.openDurationMs - barrier.transitionMs;
+
+  if (phase < barrier.transitionMs) return phase / barrier.transitionMs;
+  if (phase < closeStart) return 1;
+  if (phase < barrier.openDurationMs) {
+    return 1 - (phase - closeStart) / barrier.transitionMs;
+  }
+  return 0;
 }
 
 export function groundY(x) {

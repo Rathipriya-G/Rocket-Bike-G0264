@@ -11,6 +11,7 @@ export function createBike() {
     overheated: false,
     boostRemaining: 0,
     boostCooldown: 0,
+    barrierPassageId: null,
     grounded: true,
     crashed: false,
     jumpBuffer: 0,

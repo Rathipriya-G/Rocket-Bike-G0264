@@ -4,7 +4,13 @@ import { Hud } from "./hud.js";
 import { Input } from "./input.js";
 import { getGroundY, updateBike } from "./physics.js";
 import { Particles } from "./particles.js";
-import { getNextLevel, level, PLAYER_SCREEN_X, selectLevel } from "./levels.js";
+import {
+  getBarrierLift,
+  getNextLevel,
+  level,
+  PLAYER_SCREEN_X,
+  selectLevel,
+} from "./levels.js";
 
 const canvas = document.querySelector("#gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -77,10 +83,19 @@ function trainingTipForBike() {
   const finishX = level.finishX;
   const nextHazard = level.obstacles.find((worldX) => worldX > bike.x);
   const jumpWarningDistance = level.number === 1 ? 420 : 360;
+  const nextBarrier = (level.barriers || []).find((barrier) => barrier.x > bike.x);
 
   if (bike.x >= finishX - 250) return `Finish flag ahead—reach it to complete Level ${level.number}.`;
   if (level.number === 1 && bike.x > level.obstacles[0] + 60) {
     return "Rock cleared. Keep rolling to the finish flag.";
+  }
+  if (nextBarrier && nextBarrier.x - bike.x <= 320) {
+    const lift = bike.barrierPassageId === nextBarrier.id
+      ? 1
+      : getBarrierLift(nextBarrier, gameTime);
+    return lift >= nextBarrier.passableLift
+      ? "Gate is lifting—tap W to ride through."
+      : "Gate is closed—wait for its green opening.";
   }
   if (nextHazard !== undefined && nextHazard - bike.x <= jumpWarningDistance) {
     return "Rock ahead—press Space to jump early.";
@@ -234,7 +249,44 @@ function drawTrail(cameraX) {
     ctx.closePath();
     ctx.fill();
   });
+  drawBarriers(cameraX);
   drawFinishMarker(cameraX);
+}
+
+function drawBarriers(cameraX) {
+  (level.barriers || []).forEach((barrier) => {
+    if (barrier.x < cameraX - 40 || barrier.x > cameraX + GAME_WIDTH + 40) return;
+
+    const lift = bike.barrierPassageId === barrier.id
+      ? 1
+      : getBarrierLift(barrier, gameTime);
+    const open = lift >= barrier.passableLift;
+    const ground = getGroundY(barrier.x);
+    const bottom = ground - lift * barrier.liftDistance;
+    const top = bottom - barrier.height;
+
+    ctx.save();
+    ctx.fillStyle = level.palette.trailEdge;
+    ctx.fillRect(barrier.x - 20, ground - 22, 40, 22);
+    ctx.fillRect(barrier.x + 14, ground - 166, 9, 144);
+
+    ctx.fillStyle = open ? "#8fbf79" : "#dc7858";
+    ctx.fillRect(barrier.x - barrier.width / 2, top, barrier.width, barrier.height);
+    ctx.fillStyle = "#f8edcc";
+    for (let stripe = 0; stripe < 6; stripe += 1) {
+      ctx.fillRect(barrier.x - barrier.width / 2, top + stripe * 30 + 4, barrier.width, 12);
+    }
+
+    ctx.beginPath();
+    ctx.arc(barrier.x, ground - 212, 7, 0, Math.PI * 2);
+    ctx.fillStyle = open ? "#b9ed85" : "#f08c68";
+    ctx.fill();
+    ctx.font = "bold 10px monospace";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#26392f";
+    ctx.fillText(open ? "OPEN" : "CLOSED", barrier.x + 13, ground - 208);
+    ctx.restore();
+  });
 }
 
 function drawFinishMarker(cameraX) {
@@ -270,7 +322,7 @@ function update(delta) {
   gameTime += delta;
   const frameInput = input.read();
   if (frameInput.jump) audio.jump();
-  const result = updateBike(bike, frameInput, delta);
+  const result = updateBike(bike, frameInput, delta, gameTime - delta);
   if (result.boostActivated) {
     audio.boost();
     particles.emit(bike.x - 35, bike.y - 10, "#ffd76a", 7);

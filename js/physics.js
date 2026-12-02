@@ -1,4 +1,4 @@
-import { groundY, level } from "./levels.js";
+import { getBarrierLift, groundY, level } from "./levels.js";
 
 const REFERENCE_FRAME_MS = 1000 / 60;
 const BRAKE_DECELERATION = 0.16;
@@ -20,28 +20,36 @@ const BIKE_COLLISION_BOTTOM = 13;
 const ROCK_HAZARD_HALF_WIDTH = 19;
 const ROCK_HAZARD_HEIGHT = 24;
 
-export function updateBike(bike, input, delta) {
-  if (bike.crashed) return { crashed: true, crashEvent: false, boostActivated: false };
+export function updateBike(bike, input, delta, elapsedMs = 0) {
+  if (bike.crashed) {
+    return { crashed: true, crashEvent: false, boostActivated: false, blockedByBarrier: false };
+  }
 
   let remaining = Math.max(0, delta);
   let result = { landed: false, boostActivated: false };
   let boostActivated = false;
+  let blockedByBarrier = false;
   let firstStep = true;
+  let stepElapsedMs = Math.max(0, elapsedMs);
   while (remaining > 0) {
     const substepMs = Math.min(remaining, REFERENCE_FRAME_MS);
     const stepInput = !firstStep && (input.jump || input.boost)
       ? { ...input, jump: false, boost: false }
       : input;
-    result = updateBikeStep(bike, stepInput, substepMs / REFERENCE_FRAME_MS);
+    result = updateBikeStep(bike, stepInput, substepMs / REFERENCE_FRAME_MS, stepElapsedMs);
     boostActivated = boostActivated || result.boostActivated;
-    if (result.crashed || result.finished) return { ...result, boostActivated };
+    blockedByBarrier = blockedByBarrier || result.blockedByBarrier;
+    if (result.crashed || result.finished) {
+      return { ...result, boostActivated, blockedByBarrier };
+    }
     remaining -= substepMs;
+    stepElapsedMs += substepMs;
     firstStep = false;
   }
-  return { ...result, boostActivated };
+  return { ...result, boostActivated, blockedByBarrier };
 }
 
-function updateBikeStep(bike, input, step) {
+function updateBikeStep(bike, input, step, elapsedMs) {
   const wasGrounded = bike.grounded;
   const jumpGround = groundY(bike.x) - 13;
   const previousX = bike.x;
@@ -118,8 +126,67 @@ function updateBikeStep(bike, input, step) {
     return { crashed: true, crashEvent: true, hazardX: collision, boostActivated };
   }
 
+  const blockedBarrier = findClosedBarrierCollision(bike, previousX, bike.x, elapsedMs);
+  if (blockedBarrier) {
+    bike.x = Math.min(
+      previousX,
+      blockedBarrier.x - blockedBarrier.width / 2 - BIKE_COLLISION_HALF_WIDTH - 2,
+    );
+    bike.y = groundY(bike.x) - 13;
+    bike.velocityX = 0;
+    bike.velocityY = 0;
+    bike.boostRemaining = 0;
+    bike.grounded = true;
+    return {
+      blockedByBarrier: true,
+      barrierId: blockedBarrier.id,
+      boostActivated,
+    };
+  }
+
   if (previousX < finishX && bike.x >= finishX) return { finished: true, boostActivated };
   return { landed: !wasGrounded && bike.grounded, boostActivated };
+}
+
+function findClosedBarrierCollision(bike, previousX, currentX, elapsedMs) {
+  for (const barrier of level.barriers || []) {
+    let lift = bike.barrierPassageId === barrier.id
+      ? 1
+      : getBarrierLift(barrier, elapsedMs);
+    const insidePassage = bike.x >= barrier.x - barrier.clearanceX
+      && bike.x <= barrier.x + barrier.clearanceX;
+
+    if (lift >= barrier.passableLift && insidePassage) {
+      bike.barrierPassageId = barrier.id;
+      lift = 1;
+    }
+
+    if (bike.barrierPassageId === barrier.id) {
+      if (bike.x > barrier.x + barrier.clearanceX) bike.barrierPassageId = null;
+      else continue;
+    }
+
+    const gateGround = groundY(barrier.x);
+    const gateBottom = gateGround - lift * barrier.liftDistance;
+    const gateTop = gateBottom - barrier.height;
+    const bikeLeft = Math.min(previousX, currentX) - BIKE_COLLISION_HALF_WIDTH;
+    const bikeRight = Math.max(previousX, currentX) + BIKE_COLLISION_HALF_WIDTH;
+    const bikeTop = bike.y - BIKE_COLLISION_TOP;
+    const bikeBottom = bike.y + BIKE_COLLISION_BOTTOM;
+    const gateLeft = barrier.x - barrier.width / 2;
+    const gateRight = barrier.x + barrier.width / 2;
+
+    if (
+      bikeRight >= gateLeft
+      && bikeLeft <= gateRight
+      && bikeBottom >= gateTop
+      && bikeTop <= gateBottom
+    ) {
+      return barrier;
+    }
+  }
+
+  return undefined;
 }
 
 function findRockCollision(previousX, currentX, bikeY) {
